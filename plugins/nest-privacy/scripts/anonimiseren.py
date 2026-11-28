@@ -1,4 +1,4 @@
-# bouwsteen: anonimiseren/kern-python 0.1.7  (bron: github.com/koekoekai/anonimiseren)
+# bouwsteen: anonimiseren/kern-python 0.1.9  (bron: github.com/koekoekai/anonimiseren)
 """Persoonsgegevens in tekst en CSV vinden en vervangen. Alleen de standaardbibliotheek, werkt offline.
 
 Gebruik:
@@ -78,6 +78,13 @@ def ip_geldig(waarde: str) -> bool:
         return False
 
 
+def kenteken_geldig(waarde: str) -> bool:
+    """Nederlandse sidecode: drie groepen met streepjes, samen 6 tekens, letters én cijfers (12-34-56 is een datum)."""
+    groepen = waarde.split("-")
+    return (len(groepen) == 3 and sum(map(len, groepen)) == 6
+            and any(g.isalpha() for g in groepen) and any(g.isdigit() for g in groepen))
+
+
 # ---------------------------------------------------------------- herkenners
 
 
@@ -125,6 +132,8 @@ HERKENNERS: tuple[Herkenner, ...] = (
             rf"\s+\d{{1,5}}(?:-?[A-Za-z]{{1,3}}\b|\s-?\s?[A-Z]\b|\s?-\s?\d{{1,4}})?\b"
         ),
     ),
+    # Kenteken alleen met streepjes en hoofdletters (AB-123-C, 12-XYZ-3): zonder streepjes is het te vaak een code.
+    Herkenner("KENTEKEN", re.compile(r"(?<![\w-])(?:[A-Z]{1,3}|\d{1,3})-(?:[A-Z]{1,3}|\d{1,3})-(?:[A-Z]{1,3}|\d{1,3})(?![\w-])"), kenteken_geldig),
     Herkenner("POSTCODE", re.compile(r"\b[1-9]\d{3}[ ]?(?![Ss][AaDdSs]\b)[A-Za-z]{2}\b")),
     Herkenner(
         "GEBOORTEDATUM",
@@ -135,6 +144,19 @@ HERKENNERS: tuple[Herkenner, ...] = (
         ),
         groep=1,
     ),
+    # Paspoort of ID-kaart: alleen met het woord ervoor, anders is het te vaak een gewone code. Formaat sinds 2014:
+    # 2 letters, 6 letters of cijfers, 1 cijfer (de letter O komt niet voor).
+    Herkenner(
+        "DOCUMENTNUMMER",
+        re.compile(
+            r"\b(?:paspoort(?:\s?(?:nummer|nr\.?))?|id-?kaart(?:\s?(?:nummer|nr\.?))?|identiteitskaart|documentnummer|passport(?:\s?(?:no|number))?\.?)"
+            r"\s*:?\s*([A-NP-Z]{2}[A-NP-Z0-9]{6}\d)\b",
+            _I,
+        ),
+        groep=1,
+    ),
+    # KvK-nummer: bij een eenmanszaak een persoonsgegeven. Alleen met "KvK" ervoor: 8 cijfers zijn anders te vaak iets anders.
+    Herkenner("KVK", re.compile(r"\b(?:KvK|K\.v\.K\.?|Kamer van Koophandel)(?:-?nummer|-?nr\.?)?\s*:?\s*(\d{8})(?!\d)", _I), groep=1),
     Herkenner(
         "IP",
         re.compile(
