@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0 · 28-11-2026 · Nest-privacy 0.5.1: sluit aan op het hele aanbod
+
+- README's (repo en plugin, NL en EN) leggen uit dat Nest-privacy ook bestaat als Windows-app, Chrome/Edge-extensie en zakelijke tussenlaag, met één licentie voor alle kanalen. De plugin blijft gratis.
+- `homepage` van de plugin wijst nu naar `koekoek.ai/nest-privacy/` in plaats van `#prijzen`. De beschrijving in de marketplace noemt de andere kanalen.
+
 ## 0.13.0 · 24-11-2026 · Nest-privacy 0.5.0: klaar voor de pilot
 
 - `/nest-privacy:pilotmeting` (`scripts/pilotmeting.py`): een klant markeert gevoelige stukken in zijn eigen teksten met `[[...]]` en meet lokaal wat er gemist of te veel weggehaald wordt. Het rapport toont alleen aantallen, een percentage en of de lat gehaald is; nooit de gegevens zelf. Uitleg: `docs/pilotmeting.md`.
