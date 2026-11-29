@@ -4,7 +4,7 @@
 
 - README's (repo en plugin, NL en EN) leggen uit dat Nest-privacy ook bestaat als Windows-app, Chrome/Edge-extensie en zakelijke tussenlaag, met één licentie voor alle kanalen. De plugin blijft gratis.
 - `homepage` van de plugin wijst nu naar `koekoek.ai/nest-privacy/` in plaats van `#prijzen`. De beschrijving in de marketplace noemt de andere kanalen.
-- Kern `anonimiseren.py` 0.1.9 uit Nest: kentekens met streepjes, paspoort/ID-kaart en KvK met het woord ervoor. Meting met alleen regels (300 zinnen) gelijk: 80,7% weg, 24,0% controlewoorden geraakt.
+- Kern `anonimiseren.py` 0.2.0 uit Nest: kentekens met streepjes, paspoort/ID-kaart en KvK met het woord ervoor, geheimen (API-sleutels, wachtwoorden) altijd, bedragen en percentages aan te zetten. Meting met alleen regels (300 zinnen) gelijk: 80,7% weg, 24,0% controlewoorden geraakt.
 
 ## 0.13.0 · 24-11-2026 · Nest-privacy 0.5.0: klaar voor de pilot
 
