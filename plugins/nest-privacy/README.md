@@ -80,7 +80,7 @@ Nest-privacy is een hulpmiddel, geen garantie. Hij vindt veel, maar niet alles: 
 
 ## Nest-privacy buiten Claude Code
 
-Deze plugin is de gratis versie voor ontwikkelaars. Dezelfde bescherming bestaat ook als **Windows-app** en als **Chrome/Edge-extensie** (waarschuwt als je persoonsgegevens in een AI-chat plakt, anonimiseren met een licentie), en als **tussenlaag voor bedrijven** tussen je software en OpenAI of Anthropic. Eén licentie geldt voor alle kanalen. Zie [koekoek.ai/nest-privacy](https://koekoek.ai/nest-privacy/).
+Deze plugin is de gratis versie voor ontwikkelaars. Dezelfde bescherming bestaat ook als **Windows-app** en als **Chrome/Edge-extensie** (waarschuwt als je persoonsgegevens in een AI-chat plakt, anonimiseren met een licentie), en als **Gateway voor bedrijven** tussen je software en OpenAI of Anthropic. Eén licentie geldt voor alle kanalen. Zie [koekoek.ai/nest-privacy](https://koekoek.ai/nest-privacy/).
 
 ## Meer van Koekoek
 
@@ -116,7 +116,7 @@ Wil je ook review en scans met de regels van Koekoek op een eigen, door ons behe
 
 **Limits:** no tool finds everything, so check important data yourself; without the language model, names without a title are often missed; the secret check is a baseline, so also use a full scanner such as gitleaks in CI. The Read hook guards Claude's Read tool, not every other way of reading a file.
 
-**Beyond Claude Code:** Nest-privacy also exists as a Windows app and a Chrome/Edge extension (warns when you paste personal data into an AI chat; anonymising needs a licence), and as a gateway for companies between your software and OpenAI or Anthropic. One licence covers all channels: <https://koekoek.ai/nest-privacy/>.
+**Beyond Claude Code:** Nest-privacy also exists as a Windows app and a Chrome/Edge extension (warns when you paste personal data into an AI chat; anonymising needs a licence), and as a Gateway for companies between your software and OpenAI or Anthropic. One licence covers all channels: <https://koekoek.ai/nest-privacy/>.
 
 No warranty: use at your own risk and check the results yourself (MIT, see [LICENSE](LICENSE)). Privacy: <https://koekoek.ai/privacy.html#plugins>. Support: <https://koekoek.ai/#contact>. Security: see [SECURITY.md](SECURITY.md).
 

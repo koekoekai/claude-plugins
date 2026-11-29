@@ -25,7 +25,7 @@ Dezelfde bescherming bestaat ook voor wie geen ontwikkelaar is. Alles werkt op j
 |---|---|---|
 | **Claude Code** (deze plugin) | controleren, anonimiseren, terugzetten, push tegenhouden | gratis |
 | **Windows-app en Chrome/Edge-extensie** | waarschuwt als je persoonsgegevens in een AI-chat plakt, en anonimiseert ze met één klik | waarschuwen gratis, anonimiseren met een licentie |
-| **Tussenlaag voor bedrijven** | zit tussen je software en OpenAI of Anthropic: codes erin, echte gegevens terug in het antwoord | zakelijk, zie [koekoek.ai/nest-privacy/zakelijk/](https://koekoek.ai/nest-privacy/zakelijk/) |
+| **Gateway voor bedrijven** | zit tussen je software en OpenAI of Anthropic: codes erin, echte gegevens terug in het antwoord | zakelijk, zie [koekoek.ai/nest-privacy/zakelijk/](https://koekoek.ai/nest-privacy/zakelijk/) |
 
 Eén licentie geldt voor alle kanalen. Kopen en beheren: [koekoek.ai/nest-privacy/](https://koekoek.ai/nest-privacy/).
 
