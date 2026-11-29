@@ -1,8 +1,10 @@
 # Koekoek-plugins voor Claude Code
 
-> **English:** Claude Code plugins by [Koekoek](https://koekoek.ai). The free plugin **Nest-privacy** keeps personal data and secrets out of your code and runs fully on your own computer; see [plugins/nest-privacy](plugins/nest-privacy#in-english). Security reports: [SECURITY.md](SECURITY.md).
+> **English:** Claude Code plugins by [Koekoek](https://koekoek.ai). The free plugin **Nest-privacy** keeps personal data and secrets out of your code and runs fully on your own computer; see [plugins/nest-privacy](plugins/nest-privacy#in-english). Nest-privacy also exists as a Windows app, a Chrome/Edge extension and a gateway for companies: [koekoek.ai/nest-privacy](https://koekoek.ai/nest-privacy/). Security reports: [SECURITY.md](SECURITY.md).
 
 Plugins van [Koekoek](https://koekoek.ai) voor Claude Code. Ze zorgen dat code veilig en netjes gebouwd wordt, en dat persoonsgegevens niet in je code of bij een ander terechtkomen.
+
+> **Nest-privacy: AI gebruiken met persoonsgegevens en bedrijfsgevoelige gegevens, zonder dat de AI ze ziet.** Denk aan namen, BSN en IBAN, maar ook klantnamen, bedragen, projecten en API-sleutels. Deze plugin is de versie voor wie in Claude Code werkt. Werk je met een AI-chat in de browser, zoals ChatGPT, of wil je het voor je hele team? Zie [Nest-privacy op koekoek.ai](https://koekoek.ai/nest-privacy/).
 
 De plugins zijn één van onze diensten. Koekoek bouwt ook software en AI-agents op maat, doet migraties en beheert servers en oplossingen in de EU. Zie [koekoek.ai](https://koekoek.ai).
 
@@ -14,6 +16,18 @@ De plugins zijn één van onze diensten. Koekoek bouwt ook software en AI-agents
 | **Nest-anoniem** (`nest-anoniem`) | teams die met Koekoek werken | Bestanden anonimiseren, lokaal en offline. Vraagt toegang tot `koekoekai/anonimiseren`. |
 
 De plugins zijn hulpmiddelen zonder garantie: controleer de uitkomst zelf. Gebruik is op eigen risico; zie de licentie per plugin.
+
+## Nest-privacy buiten Claude Code
+
+Dezelfde bescherming bestaat ook voor wie geen ontwikkelaar is. Alles werkt op je eigen apparaat; er gaat geen tekst naar Koekoek.
+
+| Waar | Wat | Kosten |
+|---|---|---|
+| **Claude Code** (deze plugin) | controleren, anonimiseren, terugzetten, push tegenhouden | controleren en push tegenhouden gratis; anonimiseren nu nog gratis, binnenkort met dezelfde licentie |
+| **Windows-app en Chrome/Edge-extensie** | waarschuwt als je persoonsgegevens in een AI-chat plakt, en anonimiseert ze met één klik | waarschuwen gratis, anonimiseren met een licentie |
+| **Gateway voor bedrijven** | zit tussen je software en OpenAI of Anthropic: codes erin, echte gegevens terug in het antwoord | zakelijk, zie [koekoek.ai/nest-privacy/zakelijk/](https://koekoek.ai/nest-privacy/zakelijk/) |
+
+Eén licentie geldt voor alle kanalen. Kopen en beheren: [koekoek.ai/nest-privacy/](https://koekoek.ai/nest-privacy/).
 
 ## Installeren (eenmalig, in Claude Code)
 
