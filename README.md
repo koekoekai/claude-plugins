@@ -4,7 +4,7 @@
 
 Plugins van [Koekoek](https://koekoek.ai) voor Claude Code. Ze zorgen dat code veilig en netjes gebouwd wordt, en dat persoonsgegevens niet in je code of bij een ander terechtkomen.
 
-> **Nest-privacy: AI gebruiken met persoonsgegevens, zonder dat de AI ze ziet.** Deze plugin is de gratis versie voor wie in Claude Code werkt. Werk je met een AI-chat in de browser, zoals ChatGPT, of wil je het voor je hele team? Zie [Nest-privacy op koekoek.ai](https://koekoek.ai/nest-privacy/).
+> **Nest-privacy: AI gebruiken met persoonsgegevens en bedrijfsgevoelige gegevens, zonder dat de AI ze ziet.** Denk aan namen, BSN en IBAN, maar ook klantnamen, bedragen, projecten en API-sleutels. Deze plugin is de gratis versie voor wie in Claude Code werkt. Werk je met een AI-chat in de browser, zoals ChatGPT, of wil je het voor je hele team? Zie [Nest-privacy op koekoek.ai](https://koekoek.ai/nest-privacy/).
 
 De plugins zijn één van onze diensten. Koekoek bouwt ook software en AI-agents op maat, doet migraties en beheert servers en oplossingen in de EU. Zie [koekoek.ai](https://koekoek.ai).
 
