@@ -80,7 +80,7 @@ Nest-privacy is een hulpmiddel, geen garantie. Hij vindt veel, maar niet alles: 
 
 ## Nest-privacy buiten Claude Code
 
-Deze plugin is de gratis versie voor ontwikkelaars. Dezelfde bescherming bestaat ook als **Windows-app** en als **Chrome/Edge-extensie** (waarschuwt als je persoonsgegevens in een AI-chat plakt, anonimiseren met een licentie), en als **Gateway voor bedrijven** tussen je software en OpenAI of Anthropic. Eén licentie geldt voor alle kanalen. Zie [koekoek.ai/nest-privacy](https://koekoek.ai/nest-privacy/).
+Deze plugin is de versie voor ontwikkelaars. Controleren en de push-poort blijven gratis; anonimiseren gaat in een volgende versie dezelfde Thuis- of Zakelijk-licentie gebruiken als de andere kanalen (nu nog gratis). Dezelfde bescherming bestaat ook als **Windows-app** en als **Chrome/Edge-extensie** (waarschuwt als je persoonsgegevens in een AI-chat plakt, anonimiseren met een licentie), en als **Gateway voor bedrijven** tussen je software en OpenAI of Anthropic. Eén licentie geldt voor alle kanalen. Zie [koekoek.ai/nest-privacy](https://koekoek.ai/nest-privacy/).
 
 ## Meer van Koekoek
 

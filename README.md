@@ -4,7 +4,7 @@
 
 Plugins van [Koekoek](https://koekoek.ai) voor Claude Code. Ze zorgen dat code veilig en netjes gebouwd wordt, en dat persoonsgegevens niet in je code of bij een ander terechtkomen.
 
-> **Nest-privacy: AI gebruiken met persoonsgegevens en bedrijfsgevoelige gegevens, zonder dat de AI ze ziet.** Denk aan namen, BSN en IBAN, maar ook klantnamen, bedragen, projecten en API-sleutels. Deze plugin is de gratis versie voor wie in Claude Code werkt. Werk je met een AI-chat in de browser, zoals ChatGPT, of wil je het voor je hele team? Zie [Nest-privacy op koekoek.ai](https://koekoek.ai/nest-privacy/).
+> **Nest-privacy: AI gebruiken met persoonsgegevens en bedrijfsgevoelige gegevens, zonder dat de AI ze ziet.** Denk aan namen, BSN en IBAN, maar ook klantnamen, bedragen, projecten en API-sleutels. Deze plugin is de versie voor wie in Claude Code werkt. Werk je met een AI-chat in de browser, zoals ChatGPT, of wil je het voor je hele team? Zie [Nest-privacy op koekoek.ai](https://koekoek.ai/nest-privacy/).
 
 De plugins zijn één van onze diensten. Koekoek bouwt ook software en AI-agents op maat, doet migraties en beheert servers en oplossingen in de EU. Zie [koekoek.ai](https://koekoek.ai).
 
@@ -23,7 +23,7 @@ Dezelfde bescherming bestaat ook voor wie geen ontwikkelaar is. Alles werkt op j
 
 | Waar | Wat | Kosten |
 |---|---|---|
-| **Claude Code** (deze plugin) | controleren, anonimiseren, terugzetten, push tegenhouden | gratis |
+| **Claude Code** (deze plugin) | controleren, anonimiseren, terugzetten, push tegenhouden | controleren en push tegenhouden gratis; anonimiseren nu nog gratis, binnenkort met dezelfde licentie |
 | **Windows-app en Chrome/Edge-extensie** | waarschuwt als je persoonsgegevens in een AI-chat plakt, en anonimiseert ze met één klik | waarschuwen gratis, anonimiseren met een licentie |
 | **Gateway voor bedrijven** | zit tussen je software en OpenAI of Anthropic: codes erin, echte gegevens terug in het antwoord | zakelijk, zie [koekoek.ai/nest-privacy/zakelijk/](https://koekoek.ai/nest-privacy/zakelijk/) |
 
