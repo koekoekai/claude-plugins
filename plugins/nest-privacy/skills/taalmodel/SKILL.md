@@ -1,6 +1,6 @@
 ---
 name: taalmodel
-description: Installeert, controleert of verwijdert het lokale taalmodel (Privacy Kit) waarmee Nest-privacy ook onbekende namen en meer soorten persoonsgegevens herkent. Gebruik als de gebruiker betere herkenning wil, vraagt of het model werkt, of het model wil verwijderen.
+description: Installeert, controleert of verwijdert het lokale taalmodel (Privacy Kit) waarmee Nest Privacy ook onbekende namen en meer soorten persoonsgegevens herkent. Gebruik als de gebruiker betere herkenning wil, vraagt of het model werkt, of het model wil verwijderen.
 argument-hint: "[--status | --verwijder]"
 ---
 

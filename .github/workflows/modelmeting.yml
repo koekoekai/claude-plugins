@@ -1,6 +1,6 @@
 name: Modelmeting
 
-# Bewijs dat Nest-privacy met het echte taalmodel (Privacy Kit) werkt, op een schone machine van GitHub.
+# Bewijs dat Nest Privacy met het echte taalmodel (Privacy Kit) werkt, op een schone machine van GitHub.
 # Installeert het model zoals een gebruiker dat doet (/nest-privacy:taalmodel) en meet 600 verzonnen zinnen.
 # Rood als minder dan 97% van de gevoelige gegevens weg is of meer dan 1% van de controlewoorden geraakt wordt.
 
@@ -46,7 +46,7 @@ jobs:
       - name: Meten
         run: |
           {
-            echo "## Modelmeting Nest-privacy"
+            echo "## Modelmeting Nest Privacy"
             echo
             echo "| Set | volledig weg | controlewoorden geraakt | taalmodel geladen |"
             echo "|---|---|---|---|"

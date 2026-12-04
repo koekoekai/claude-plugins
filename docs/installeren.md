@@ -1,6 +1,6 @@
-# Nest-privacy installeren en uitproberen
+# Nest Privacy installeren en uitproberen
 
-Met Nest-privacy maak je op je eigen computer een kopie van een tekst waarin persoonsgegevens zijn vervangen. Oefen eerst met het verzonnen bericht hieronder.
+Met Nest Privacy maak je op je eigen computer een kopie van een tekst waarin persoonsgegevens zijn vervangen. Oefen eerst met het verzonnen bericht hieronder.
 
 ## 1. Controleer wat je nodig hebt
 
@@ -14,12 +14,12 @@ Met Nest-privacy maak je op je eigen computer een kopie van een tekst waarin per
 
 Heb je iets geïnstalleerd? Open PowerShell of Terminal opnieuw en herhaal de controle.
 
-## 2. Installeer Nest-privacy
+## 2. Installeer Nest Privacy
 
 1. Maak in Verkenner (Windows) of Finder (Mac) een lege map met de naam `Nest-oefening`.
 2. Open een opdrachtvenster **in die map**. Op Windows open je de map, klik je in de adresbalk, typ je `powershell` en druk je op Enter. Op de Mac typ je in Terminal `cd` gevolgd door een spatie. Sleep de map uit Finder naar dat venster en druk op Enter.
 3. Typ `claude` en druk op Enter. Meld je de eerste keer aan via je browser. Ga terug naar het opdrachtvenster. Als Claude vraagt of je de oefenmap vertrouwt, controleer dan de mapnaam en bevestig.
-4. Je typt nu **in Claude Code**. Voer deze twee opdrachten één voor één uit. De eerste voegt de lijst van Koekoek toe. De tweede installeert Nest-privacy.
+4. Je typt nu **in Claude Code**. Voer deze twee opdrachten één voor één uit. De eerste voegt de lijst van Koekoek toe. De tweede installeert Nest Privacy.
 
    ```text
    /plugin marketplace add koekoekai/claude-plugins
@@ -32,7 +32,7 @@ Heb je iets geïnstalleerd? Open PowerShell of Terminal opnieuw en herhaal de co
    /nest-privacy:taalmodel
    ```
 
-6. Typ `/nest-privacy:taalmodel --status`. Bij succes staat er “Taalmodel: geïnstalleerd en werkt.” Vanaf nu gebruikt Nest-privacy het model op je computer.
+6. Typ `/nest-privacy:taalmodel --status`. Bij succes staat er “Taalmodel: geïnstalleerd en werkt.” Vanaf nu gebruikt Nest Privacy het model op je computer.
 
 [schermafbeelding: de geslaagde statuscontrole in Claude Code]
 
@@ -71,4 +71,4 @@ Open `hersteld.txt` zelf en vergelijk het adres met je oefenbericht. Bij dit voo
 - **Het taalmodel installeert niet?** Controleer je internetverbinding en de Git-versie. Start Claude Code opnieuw vanuit de oefenmap en herhaal de installatie en de statuscontrole. Vraag je IT-collega om hulp als je werknetwerk downloads blokkeert.
 - **Claude mag een bestand niet lezen?** De automatische controle (de ‘hook’) houdt lezen tegen als die gevoelige gegevens vindt. Dat is de bedoeling. Gebruik de opdracht van stap 3 met de bestandsnaam. Plak de inhoud niet in de chat.
 
-Nest-privacy geeft geen garantie dat alle persoonsgegevens weg zijn. Lees de kopie zelf na voordat je die deelt. Hulp nodig? [Neem contact op met Koekoek](https://koekoek.ai/#contact).
+Nest Privacy geeft geen garantie dat alle persoonsgegevens weg zijn. Lees de kopie zelf na voordat je die deelt. Hulp nodig? [Neem contact op met Koekoek](https://koekoek.ai/#contact).

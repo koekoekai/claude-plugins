@@ -1,23 +1,23 @@
 # Koekoek-plugins voor Claude Code
 
-> **English:** Claude Code plugins by [Koekoek](https://koekoek.ai). The free plugin **Nest-privacy** keeps personal data and secrets out of your code and runs fully on your own computer; see [plugins/nest-privacy](plugins/nest-privacy#in-english). Nest-privacy also exists as a Windows app, a Chrome/Edge extension and a gateway for companies: [koekoek.ai/nest-privacy](https://koekoek.ai/nest-privacy/). Security reports: [SECURITY.md](SECURITY.md).
+> **English:** Claude Code plugins by [Koekoek](https://koekoek.ai). The free plugin **Nest Privacy** keeps personal data and secrets out of your code and runs fully on your own computer; see [plugins/nest-privacy](plugins/nest-privacy#in-english). Nest Privacy also exists as a Windows app, a Chrome/Edge extension and a gateway for companies: [koekoek.ai/nest-privacy](https://koekoek.ai/nest-privacy/). Security reports: [SECURITY.md](SECURITY.md).
 
 Plugins van [Koekoek](https://koekoek.ai) voor Claude Code. Ze zorgen dat code veilig en netjes gebouwd wordt, en dat persoonsgegevens niet in je code of bij een ander terechtkomen.
 
-> **Nest-privacy: AI gebruiken met persoonsgegevens en bedrijfsgevoelige gegevens, zonder dat de AI ze ziet.** Denk aan namen, BSN en IBAN, maar ook klantnamen, bedragen, projecten en API-sleutels. Deze plugin is de versie voor wie in Claude Code werkt. Werk je met een AI-chat in de browser, zoals ChatGPT, of wil je het voor je hele team? Zie [Nest-privacy op koekoek.ai](https://koekoek.ai/nest-privacy/).
+> **Nest Privacy: AI gebruiken met persoonsgegevens en bedrijfsgevoelige gegevens, zonder dat de AI ze ziet.** Denk aan namen, BSN en IBAN, maar ook klantnamen, bedragen, projecten en API-sleutels. Deze plugin is de versie voor wie in Claude Code werkt. Werk je met een AI-chat in de browser, zoals ChatGPT, of wil je het voor je hele team? Zie [Nest Privacy op koekoek.ai](https://koekoek.ai/nest-privacy/).
 
 De plugins zijn één van onze diensten. Koekoek bouwt ook software en AI-agents op maat, doet migraties en beheert servers en oplossingen in de EU. Zie [koekoek.ai](https://koekoek.ai).
 
 | Plugin | Voor wie | Wat |
 |---|---|---|
-| **Nest-privacy** (`nest-privacy`) | iedereen, gratis | Houdt persoonsgegevens en geheimen uit je code: controleren, anonimiseren, automatisch vóór elke push, en Claude leest geen databestanden met persoonsgegevens. Alles lokaal. Zie [plugins/nest-privacy](plugins/nest-privacy). |
+| **Nest Privacy** (`nest-privacy`) | iedereen, gratis | Houdt persoonsgegevens en geheimen uit je code: controleren, anonimiseren, automatisch vóór elke push, en Claude leest geen databestanden met persoonsgegevens. Alles lokaal. Zie [plugins/nest-privacy](plugins/nest-privacy). |
 | **Nest-pro** (`nest-pro`) | iedereen | **Gratis:** je code offline controleren op persoonsgegevens. **Met een eigen Nest-server:** review en scan met de regels van Koekoek, op je eigen server die wij beheren. |
 | **Nest-local** (`nest`) | teams die met Koekoek werken | De hele fabriek in je eigen Claude: werkregels, bouwstenen, poorten vóór elke push, review met drie agenten, release en deploy. Vraagt toegang tot `koekoekai/bouwstenen`. |
 | **Nest-anoniem** (`nest-anoniem`) | teams die met Koekoek werken | Bestanden anonimiseren, lokaal en offline. Vraagt toegang tot `koekoekai/anonimiseren`. |
 
 De plugins zijn hulpmiddelen zonder garantie: controleer de uitkomst zelf. Gebruik is op eigen risico; zie de licentie per plugin.
 
-## Nest-privacy buiten Claude Code
+## Nest Privacy buiten Claude Code
 
 Dezelfde bescherming bestaat ook voor wie geen ontwikkelaar is. Alles werkt op je eigen apparaat; er gaat geen tekst naar Koekoek.
 

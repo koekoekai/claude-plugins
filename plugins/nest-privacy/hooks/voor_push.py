@@ -1,4 +1,4 @@
-"""PreToolUse-hook van Nest-privacy: vóór een `git push` de gewijzigde bestanden controleren op persoonsgegevens en geheimen.
+"""PreToolUse-hook van Nest Privacy: vóór een `git push` de gewijzigde bestanden controleren op persoonsgegevens en geheimen.
 
 Vondst -> exit 2: Claude Code houdt de push tegen en krijgt bestand, regel en soort te zien (nooit de waarde).
 Alles wat geen echte vondst is (geen git-repo, fout in het script) laat de push door. Draait lokaal; stuurt niets naar buiten.
@@ -79,7 +79,7 @@ def main() -> int:
         return 0
     regels = [f"- {v.pad}:{v.regel} persoonsgegeven ({v.soort})" for v in pii[:30]]
     regels += [f"- {v.pad}:{v.regel} geheim ({v.soort})" for v in sleutels[:30]]
-    print("Nest-privacy: push tegengehouden. In de gewijzigde bestanden staan mogelijk persoonsgegevens of geheimen:\n"
+    print("Nest Privacy: push tegengehouden. In de gewijzigde bestanden staan mogelijk persoonsgegevens of geheimen:\n"
           + "\n".join(regels)
           + "\nHaal ze eruit (een gelekt geheim ook intrekken bij de leverancier), anonimiseer met /nest-privacy:anonimiseer,"
           " of markeer nepdata met 'pii: ok' of 'geheim: ok' op de regel.", file=sys.stderr)

@@ -1,4 +1,4 @@
-# Nest-privacy
+# Nest Privacy
 
 Gratis plugin van [Koekoek](https://koekoek.ai) voor Claude Code. Houdt persoonsgegevens en geheimen uit je code. **Alles draait op je eigen computer; de plugin stuurt niets naar buiten** (geen server, geen telemetrie, geen netwerk).
 
@@ -76,9 +76,9 @@ De lees-hook houdt de Read-tool tegen, niet elke andere manier van lezen (bijvoo
 
 ## Zonder garantie
 
-Nest-privacy is een hulpmiddel, geen garantie. Hij vindt veel, maar niet alles: losse namen zonder aanhef bijvoorbeeld niet, en een nieuw soort sleutel misschien ook niet. Controleer de uitkomst dus zelf. Je gebruikt de plugin op eigen risico; Koekoek is niet aansprakelijk voor schade door het gebruik ervan (zie ook de [licentie](LICENSE)).
+Nest Privacy is een hulpmiddel, geen garantie. Hij vindt veel, maar niet alles: losse namen zonder aanhef bijvoorbeeld niet, en een nieuw soort sleutel misschien ook niet. Controleer de uitkomst dus zelf. Je gebruikt de plugin op eigen risico; Koekoek is niet aansprakelijk voor schade door het gebruik ervan (zie ook de [licentie](LICENSE)).
 
-## Nest-privacy buiten Claude Code
+## Nest Privacy buiten Claude Code
 
 Deze plugin is de versie voor ontwikkelaars. Controleren en de push-poort blijven gratis; anonimiseren gaat in een volgende versie dezelfde Thuis- of Zakelijk-licentie gebruiken als de andere kanalen (nu nog gratis). Dezelfde bescherming bestaat ook als **Windows-app** en als **Chrome/Edge-extensie** (waarschuwt als je persoonsgegevens in een AI-chat plakt, anonimiseren met een licentie), en als **Gateway voor bedrijven** tussen je software en OpenAI of Anthropic. Eén licentie geldt voor alle kanalen. Zie [koekoek.ai/nest-privacy](https://koekoek.ai/nest-privacy/).
 
@@ -96,7 +96,7 @@ Wil je ook review en scans met de regels van Koekoek op een eigen, door ons behe
 
 ## In English
 
-**Nest-privacy** is a free Claude Code plugin by [Koekoek](https://koekoek.ai) that keeps personal data and secrets out of your code. **It runs entirely on your own computer and sends nothing anywhere** (no server, no telemetry, no network calls).
+**Nest Privacy** is a free Claude Code plugin by [Koekoek](https://koekoek.ai) that keeps personal data and secrets out of your code. **It runs entirely on your own computer and sends nothing anywhere** (no server, no telemetry, no network calls).
 
 | | |
 |---|---|
@@ -116,7 +116,7 @@ Wil je ook review en scans met de regels van Koekoek op een eigen, door ons behe
 
 **Limits:** no tool finds everything, so check important data yourself; without the language model, names without a title are often missed; the secret check is a baseline, so also use a full scanner such as gitleaks in CI. The Read hook guards Claude's Read tool, not every other way of reading a file.
 
-**Beyond Claude Code:** Nest-privacy also exists as a Windows app and a Chrome/Edge extension (warns when you paste personal data into an AI chat; anonymising needs a licence), and as a Gateway for companies between your software and OpenAI or Anthropic. One licence covers all channels: <https://koekoek.ai/nest-privacy/>.
+**Beyond Claude Code:** Nest Privacy also exists as a Windows app and a Chrome/Edge extension (warns when you paste personal data into an AI chat; anonymising needs a licence), and as a Gateway for companies between your software and OpenAI or Anthropic. One licence covers all channels: <https://koekoek.ai/nest-privacy/>.
 
 No warranty: use at your own risk and check the results yourself (MIT, see [LICENSE](LICENSE)). Privacy: <https://koekoek.ai/privacy.html#plugins>. Support: <https://koekoek.ai/#contact>. Security: see [SECURITY.md](SECURITY.md).
 

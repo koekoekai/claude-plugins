@@ -1,4 +1,4 @@
-# Meet Nest-privacy op je eigen teksten
+# Meet Nest Privacy op je eigen teksten
 
 **1. Maak een lokale testmap.** Zet hierin kopieën van de teksten die je wilt meten. Bewaar ze als gewone tekst (.txt, .md, .csv of .eml), in UTF-8 of UTF-16 met bytevolgordemarkering. Geef de map en bestanden neutrale namen, bijvoorbeeld `pilot` en `tekst1.txt`.
 
@@ -8,7 +8,7 @@
 
 De herkenner krijgt de gewone zin te zien. Met een soort zoals NAAM, EMAIL, TELEFOON, IBAN of BSN krijg je aparte aantallen. Zonder soort komt de markering bij ONGESPECIFICEERD. Gebruik alleen bekende soorten als voorvoegsel. Zet spaties buiten de haken en maak geen lege of geneste markeringen.
 
-**3. Draai de meting.** Typ in Claude Code met de plugin Nest-privacy:
+**3. Draai de meting.** Typ in Claude Code met de plugin Nest Privacy:
 
     /nest-privacy:pilotmeting "pilot"
 

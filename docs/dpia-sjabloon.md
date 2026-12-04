@@ -1,4 +1,4 @@
-# DPIA voor ons gebruik van Nest-privacy
+# DPIA voor ons gebruik van Nest Privacy
 
 Vul alle velden tussen vierkante haken zelf in. Voeg rijen toe waar nodig. Schrijf bij een stap die je overslaat waarom. Gebruik categorieën en functies. Bewaar bewijsstukken in je eigen omgeving en neem hier alleen een verwijzing op. De [handleiding](dpia-handleiding.md) beschrijft hoe de plugin werkt en de keuzes rond maskeren, terugzetten en delen. Dit sjabloon is geen juridisch advies.
 

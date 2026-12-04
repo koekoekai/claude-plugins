@@ -1,6 +1,6 @@
 ---
 name: pilotmeting
-description: Meet offline hoe goed Nest-privacy gevoelige stukken in door de klant gemarkeerde teksten afdekt. Toon de klant alleen het telrapport.
+description: Meet offline hoe goed Nest Privacy gevoelige stukken in door de klant gemarkeerde teksten afdekt. Toon de klant alleen het telrapport.
 argument-hint: "<map of bestanden>"
 ---
 

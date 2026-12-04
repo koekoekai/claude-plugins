@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.0 · 04-12-2026 · Nest Privacy 0.5.2: nieuwe naam met spatie
+
+- Naar buiten heet de plugin nu **Nest Privacy** (besluit Joshua 04-12-2026: Koekoek als platform met Nest Privacy, Nest Gateway, Nest Governance en Nest Private). Aangepast: `displayName` in plugin en marketplace, README's (NL en EN), docs, meldingen van de hooks, skill-beschrijvingen en SECURITY.
+- Niet veranderd: de plugin-naam `nest-privacy`, de installatieopdrachten, de opdrachten (`/nest-privacy:…`) en adressen. Wie hem al heeft, hoeft niets te doen.
+
 ## 0.14.0 · 28-11-2026 · Nest-privacy 0.5.1: sluit aan op het hele aanbod
 
 - README's (repo en plugin, NL en EN) leggen uit dat Nest-privacy ook bestaat als Windows-app, Chrome/Edge-extensie en zakelijke tussenlaag, met één licentie voor alle kanalen. De plugin blijft gratis.
