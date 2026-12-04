@@ -1,5 +1,5 @@
 {
-  "description": "Nest-privacy: vóór git push controleren op persoonsgegevens en geheimen, en geen databestanden met persoonsgegevens laten lezen. Draait lokaal, stuurt niets naar buiten.",
+  "description": "Nest Privacy: vóór git push controleren op persoonsgegevens en geheimen, en geen databestanden met persoonsgegevens laten lezen. Draait lokaal, stuurt niets naar buiten.",
   "hooks": {
     "PreToolUse": [
       {

@@ -1,4 +1,4 @@
-"""Tests voor Nest-privacy: geheimen-check, push-hook en wat de catalogus van Anthropic vraagt."""
+"""Tests voor Nest Privacy: geheimen-check, push-hook en wat de catalogus van Anthropic vraagt."""
 import pytest
 import json
 import subprocess

@@ -1,4 +1,4 @@
-# Je eigen gebruik van Nest-privacy beoordelen
+# Je eigen gebruik van Nest Privacy beoordelen
 
 > Dit is een hulpmiddel, geen juridisch advies. Jij blijft verantwoordelijk voor je verwerking. Twijfel je, vraag dan je FG of een jurist. Koekoek helpt graag bij het invullen.
 
@@ -8,7 +8,7 @@ Wat zou iemand kunnen overkomen als je deze tekst verwerkt of deelt? Met een geg
 
 Beschrijf één concrete taak. Kan die met verzonnen tekst? Dan kun je de echte dossiers buiten het proces houden. Heb je echte tekst nodig, leg dan vast welke passages nodig zijn en wie de uitkomst krijgt.
 
-Deze handleiding gaat uit van Nest-privacy 0.4.0. Controleer welke versie en instellingen je zelf gebruikt. Bij de beoordeelde werkwijze leest een programma het bronbestand op je computer en schrijft het lokaal een bewerkte kopie. Het optionele taalmodel wordt apart geïnstalleerd en verwerkt tekst daarna lokaal.
+Deze handleiding gaat uit van Nest Privacy 0.4.0. Controleer welke versie en instellingen je zelf gebruikt. Bij de beoordeelde werkwijze leest een programma het bronbestand op je computer en schrijft het lokaal een bewerkte kopie. Het optionele taalmodel wordt apart geïnstalleerd en verwerkt tekst daarna lokaal.
 
 - **Maskeren** vervangt een herkende waarde door een soortnaam zoals `[NAAM]`. Kies dit als je de echte waarde later niet nodig hebt. Het origineel blijft bestaan. Iemand kan ook na maskeren herkenbaar blijven door de combinatie van functie, plaats en gebeurtenis.
 - **Pseudoniemen** vervangen waarden door herkenbare codes. Dat maakt koppelen mogelijk. De lokale vertaaltabel koppelt codes aan oorspronkelijke waarden en maakt terugzetten mogelijk. De sleutel en de tabel staan onder het gebruikersaccount. Windows gebruikt accountgebonden versleuteling, macOS en Linux gebruiken bestandsrechten. Behandel de uitvoer als persoonsgegevens. Beperk toegang tot de tabel en houd haar buiten gedeelde mappen en AI-gesprekken.

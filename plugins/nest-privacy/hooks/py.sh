@@ -7,5 +7,5 @@ for py in python python3; do
     exec "$py" "$(dirname "$0")/$script" "$@"
   fi
 done
-echo "Nest-privacy: geen Python 3 gevonden (python of python3); de hook is overgeslagen." >&2
+echo "Nest Privacy: geen Python 3 gevonden (python of python3); de hook is overgeslagen." >&2
 exit 0

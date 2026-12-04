@@ -1,4 +1,4 @@
-"""Lokale, beschermde opslag voor de sleutel en de vertaaltabellen van Nest-privacy.
+"""Lokale, beschermde opslag voor de sleutel en de vertaaltabellen van Nest Privacy.
 
 - Windows: versleuteld met DPAPI (CryptProtectData). Alleen jouw Windows-account op deze computer kan het teruglezen.
 - macOS/Linux: een bestand met rechten 600 in je eigen thuismap (alleen jouw account kan het lezen).

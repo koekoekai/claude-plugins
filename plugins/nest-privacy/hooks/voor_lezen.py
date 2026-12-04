@@ -1,4 +1,4 @@
-"""PreToolUse-hook van Nest-privacy: voorkomt dat Claude een databestand met persoonsgegevens leest.
+"""PreToolUse-hook van Nest Privacy: voorkomt dat Claude een databestand met persoonsgegevens leest.
 
 Leest Claude een bestand, dan gaat de inhoud naar het model. Voor databestanden (CSV, TSV, TXT, LOG, JSON, XML, EML, …)
 kijkt deze hook eerst lokaal of er persoonsgegevens in staan. Zo ja: exit 2, Claude leest het bestand niet en krijgt het advies
@@ -52,7 +52,7 @@ def main() -> int:
     bestand = Path(pad) if os.path.isabs(pad) else Path(data.get("cwd") or ".") / pad
     import kluis
     if bestand.resolve().suffix.lower() == ".tabel" or bestand.resolve() == (kluis.MAP / "sleutel").resolve():
-        print("Nest-privacy: dit is een vertaaltabel of de sleutel van Nest-privacy. Die blijft lokaal en wordt niet gelezen. "
+        print("Nest Privacy: dit is een vertaaltabel of de sleutel van Nest Privacy. Die blijft lokaal en wordt niet gelezen. "
               "Gebruik /nest-privacy:terugzetten om codes terug te zetten.", file=sys.stderr)
         return 2
     if bestand.suffix.lower() not in DATA or not bestand.is_file() or bestand.stat().st_size > MAX_BYTES:
@@ -68,7 +68,7 @@ def main() -> int:
         return 0
     if not soorten:
         return 0
-    print(f"Nest-privacy: {bestand.name} bevat mogelijk persoonsgegevens ({', '.join(soorten)}). Het is niet gelezen, zodat de "
+    print(f"Nest Privacy: {bestand.name} bevat mogelijk persoonsgegevens ({', '.join(soorten)}). Het is niet gelezen, zodat de "
           "inhoud niet naar het model gaat. Maak eerst een anonieme versie met /nest-privacy:anonimiseer en lees die. "
           "Is het nepdata? Zet dan een patroon in .nest-pii-negeer.", file=sys.stderr)
     return 2

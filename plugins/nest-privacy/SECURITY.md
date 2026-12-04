@@ -4,4 +4,4 @@
 
 **Nederlands.** Een beveiligingsprobleem gevonden in een van deze plugins? Meld het via het contactformulier op <https://koekoek.ai/#contact> (noem "beveiliging" en de naam van de plugin), niet in een openbaar issue. We reageren binnen 2 werkdagen.
 
-Scope: the code in this repository. Nest-privacy runs fully on your own computer and sends nothing to Koekoek or anyone else.
+Scope: the code in this repository. Nest Privacy runs fully on your own computer and sends nothing to Koekoek or anyone else.
