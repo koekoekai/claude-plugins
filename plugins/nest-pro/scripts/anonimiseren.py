@@ -1,4 +1,4 @@
-# bouwsteen: anonimiseren/kern-python 0.1.7  (bron: github.com/koekoekai/anonimiseren)
+# bouwsteen: anonimiseren/kern-python 0.3.0  (bron: github.com/koekoekai/anonimiseren)
 """Persoonsgegevens in tekst en CSV vinden en vervangen. Alleen de standaardbibliotheek, werkt offline.
 
 Gebruik:
@@ -14,7 +14,7 @@ Modi:
               postcode heeft zo weinig mogelijke waarden dat een hash zonder sleutel in minuten terug te rekenen is.
               Let op (AVG): pseudonieme data blijft persoonsgegevens zolang iemand de sleutel heeft.
 
-Wat we herkennen: EMAIL, IBAN (mod-97), BSN (elfproef), TELEFOON (NL en buitenland), ADRES (straat + nummer), POSTCODE,
+Wat we herkennen: EMAIL, IBAN (mod-97), BSN (elfproef), RIJKSREGISTER (Belgisch, 97-proef), TELEFOON (NL en buitenland), ADRES (straat + nummer), POSTCODE,
 GEBOORTEDATUM (na "geboren", "geb." e.d.), IP (v4 en v6), NAAM (na een aanhef
 zoals "dhr." of "mevrouw", plus namen die je zelf meegeeft via extra_termen). Losse namen zonder aanhef herkennen we
 niet; daarvoor is een taalmodel nodig (volgende stap: Presidio + spaCy nl, zie anonimiseren/README.md).
@@ -49,6 +49,20 @@ def elfproef(cijfers: str) -> bool:
     return som % 11 == 0
 
 
+def rijksregister_geldig(waarde: str) -> bool:
+    """Belgisch rijksregisternummer of bisnummer: JJMMDD + volgnummer + controlegetal (11 cijfers).
+    Controlegetal = 97 - (eerste 9 cijfers mod 97); voor wie vanaf 2000 geboren is staat er een 2 voor die 9 cijfers.
+    Bisnummers tellen 20 of 40 bij de maand op; maand of dag 0 betekent onbekend. Volgnummer 000 en 999 bestaan niet."""
+    c = re.sub(r"\D", "", waarde)
+    if len(c) != 11:
+        return False
+    maand, dag, volg = int(c[2:4]), int(c[4:6]), int(c[6:9])
+    if maand > 52 or maand % 20 > 12 or dag > 31 or volg in (0, 999):
+        return False
+    basis, controle = int(c[:9]), int(c[9:])
+    return controle in (97 - basis % 97, 97 - (2_000_000_000 + basis) % 97)
+
+
 def iban_geldig(waarde: str) -> bool:
     """IBAN-controle met mod-97 (ISO 13616)."""
     s = re.sub(r"\s", "", waarde).upper()
@@ -78,6 +92,13 @@ def ip_geldig(waarde: str) -> bool:
         return False
 
 
+def kenteken_geldig(waarde: str) -> bool:
+    """Nederlandse sidecode: drie groepen met streepjes, samen 6 tekens, letters én cijfers (12-34-56 is een datum)."""
+    groepen = waarde.split("-")
+    return (len(groepen) == 3 and sum(map(len, groepen)) == 6
+            and any(g.isalpha() for g in groepen) and any(g.isdigit() for g in groepen))
+
+
 # ---------------------------------------------------------------- herkenners
 
 
@@ -98,11 +119,49 @@ _MAAND = r"(?:jan(?:uari)?|feb(?:ruari)?|maart|mrt|apr(?:il)?|mei|jun[ie]?|jul[i
 _I = re.IGNORECASE
 
 HERKENNERS: tuple[Herkenner, ...] = (
+    # Geheimen: privésleutels (het hele blok), bekende API-sleutels, JWT's, wachtwoord in een URL of na "password=".
+    Herkenner(
+        "GEHEIM",
+        re.compile(
+            r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY(?: BLOCK)?-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----"
+            r"|\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"
+            r"|\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,})\b"
+            r"|\bxox[abprs]-[A-Za-z0-9-]{10,}\b"
+            r"|\b(?:sk|rk)_live_[A-Za-z0-9]{16,}\b"
+            r"|\bsk-ant-[A-Za-z0-9_-]{20,}\b"
+            r"|\bsk-(?:proj-)?[A-Za-z0-9_-]{32,}\b"
+            r"|\bAIza[0-9A-Za-z_-]{35}\b"
+            r"|\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b"
+        ),
+    ),
+    Herkenner("GEHEIM", re.compile(r"(?<=://)[^\s:/@]+:[^\s@/]{6,}(?=@[^\s/]+)")),
+    Herkenner(
+        "GEHEIM",
+        re.compile(r"\b(?:password|passwd|wachtwoord|secret|api[_-]?key|token|client[_-]?secret)\b\s*[:=]\s*[\"']?([^\"'\s]{8,})", _I),
+        groep=1,
+    ),
     Herkenner("EMAIL", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
     # Hoofdletterongevoelig: een IBAN in kleine letters mag niet half blijven staan.
     Herkenner("IBAN", re.compile(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,3})?\b", _I), iban_geldig),
     # Geen letter of cijfer ervoor of erna: negen cijfers midden in een hash of id (lockfiles!) zijn geen BSN.
     Herkenner("BSN", re.compile(r"(?<![0-9A-Za-z])(?<!\d\.)(?:\d{9}|\d{4}\.\d{2}\.\d{3}|\d{3}[ .]\d{3}[ .]\d{3})(?![0-9A-Za-z])(?!\.\d)"), elfproef),
+    # Rijksregisternummer: in de gedrukte vorm (85.07.30-033.28) los, als 11 cijfers alleen met een label ervoor
+    # (een los getal van 11 cijfers is te vaak iets anders).
+    Herkenner(
+        "RIJKSREGISTER",
+        re.compile(r"(?<![\d./-])(?:\d{2}\.\d{2}\.\d{2}[ ]?-[ ]?\d{3}\.\d{2}|\d{6}-\d{3}[-.]\d{2})(?![\d.]?\d)"),
+        rijksregister_geldig,
+    ),
+    Herkenner(
+        "RIJKSREGISTER",
+        re.compile(
+            r"\b(?:rijksregister(?:nummer|nr\.?)?|nationaal\s+(?:nummer|nr\.?)|insz(?:-?nummer)?|bis-?nummer)"
+            r"[^\d\n]{0,24}?(\d(?:[ .-]?\d){10})(?!\d)",
+            _I,
+        ),
+        rijksregister_geldig,
+        groep=1,
+    ),
     Herkenner(
         "TELEFOON",
         re.compile(
@@ -125,6 +184,8 @@ HERKENNERS: tuple[Herkenner, ...] = (
             rf"\s+\d{{1,5}}(?:-?[A-Za-z]{{1,3}}\b|\s-?\s?[A-Z]\b|\s?-\s?\d{{1,4}})?\b"
         ),
     ),
+    # Kenteken alleen met streepjes en hoofdletters (AB-123-C, 12-XYZ-3): zonder streepjes is het te vaak een code.
+    Herkenner("KENTEKEN", re.compile(r"(?<![\w-])(?:[A-Z]{1,3}|\d{1,3})-(?:[A-Z]{1,3}|\d{1,3})-(?:[A-Z]{1,3}|\d{1,3})(?![\w-])"), kenteken_geldig),
     Herkenner("POSTCODE", re.compile(r"\b[1-9]\d{3}[ ]?(?![Ss][AaDdSs]\b)[A-Za-z]{2}\b")),
     Herkenner(
         "GEBOORTEDATUM",
@@ -135,6 +196,19 @@ HERKENNERS: tuple[Herkenner, ...] = (
         ),
         groep=1,
     ),
+    # Paspoort of ID-kaart: alleen met het woord ervoor, anders is het te vaak een gewone code. Formaat sinds 2014:
+    # 2 letters, 6 letters of cijfers, 1 cijfer (de letter O komt niet voor).
+    Herkenner(
+        "DOCUMENTNUMMER",
+        re.compile(
+            r"\b(?:paspoort(?:\s?(?:nummer|nr\.?))?|id-?kaart(?:\s?(?:nummer|nr\.?))?|identiteitskaart|documentnummer|passport(?:\s?(?:no|number))?\.?)"
+            r"\s*:?\s*([A-NP-Z]{2}[A-NP-Z0-9]{6}\d)\b",
+            _I,
+        ),
+        groep=1,
+    ),
+    # KvK-nummer: bij een eenmanszaak een persoonsgegeven. Alleen met "KvK" ervoor: 8 cijfers zijn anders te vaak iets anders.
+    Herkenner("KVK", re.compile(r"\b(?:KvK|K\.v\.K\.?|Kamer van Koophandel)(?:-?nummer|-?nr\.?)?\s*:?\s*(\d{8})(?!\d)", _I), groep=1),
     Herkenner(
         "IP",
         re.compile(
@@ -154,7 +228,22 @@ HERKENNERS: tuple[Herkenner, ...] = (
     ),
 )
 
-SOORTEN = tuple(h.soort for h in HERKENNERS)
+SOORTEN = tuple(dict.fromkeys(h.soort for h in HERKENNERS))
+
+# Bedrijfsgegevens die je zelf aanzet: in gewone tekst zijn bedragen en percentages vaak niet geheim.
+OPTIONELE_HERKENNERS: tuple[Herkenner, ...] = (
+    Herkenner(
+        "BEDRAG",
+        re.compile(
+            r"(?:€|\bEUR\b|\$|\bUSD\b|£)\s?-?\d{1,3}(?:[.,\s]\d{3})*(?:[.,]\d{1,2})?(?:,-)?(?:\s?(?:mln|miljoen|k))?"
+            r"|\b\d{1,3}(?:[.\s]\d{3})*(?:,\d{1,2})?\s?(?:euro|EUR)\b",
+            _I,
+        ),
+    ),
+    Herkenner("PERCENTAGE", re.compile(r"(?<![\w.,])-?\d{1,3}(?:[.,]\d{1,2})?\s?(?:%|procent\b)", _I)),
+)
+OPTIONEEL = tuple(dict.fromkeys(h.soort for h in OPTIONELE_HERKENNERS))
+ALLE_SOORTEN = SOORTEN + OPTIONEEL
 
 
 # ---------------------------------------------------------------- kern
@@ -188,7 +277,7 @@ def _vervanging(soort: str, waarde: str, modus: str, sleutel: bytes | None) -> s
 def _zoek(tekst: str, soorten: Iterable[str], extra_termen: Iterable[str]) -> list[tuple[int, int, str]]:
     gekozen = set(soorten)
     treffers: list[tuple[int, int, str]] = []
-    for h in HERKENNERS:
+    for h in HERKENNERS + OPTIONELE_HERKENNERS:
         if h.soort not in gekozen:
             continue
         for m in h.patroon.finditer(tekst):
@@ -227,7 +316,7 @@ def anonimiseer(
     if isinstance(soorten, str):
         soorten = [s.strip() for s in soorten.split(",")]
     soorten = [s.upper() for s in soorten]
-    onbekend = set(soorten) - set(SOORTEN)
+    onbekend = set(soorten) - set(ALLE_SOORTEN)
     if onbekend:
         raise ValueError(f"onbekende soort(en): {', '.join(sorted(onbekend))}")
     uit: list[str] = []
@@ -528,7 +617,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("bestand", nargs="?", help="tekst- of .csv-bestand; leeg = stdin")
     p.add_argument("-o", "--uit", help="uitvoerbestand; leeg = stdout")
     p.add_argument("--modus", choices=MODI, default="maskeren")
-    p.add_argument("--soorten", help=f"kommalijst uit {','.join(SOORTEN)} (standaard alle)")
+    p.add_argument("--soorten", help=f"kommalijst uit {','.join(ALLE_SOORTEN)} (standaard: alles behalve {','.join(OPTIONEEL)})")
     p.add_argument("--kolommen", help="CSV: alleen deze kolommen")
     p.add_argument("--naamkolommen", help="CSV: kolommen die een naam bevatten")
     p.add_argument("--namen", help="bestand met namen (één per regel) die altijd weg moeten")

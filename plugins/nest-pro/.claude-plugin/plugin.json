@@ -1,7 +1,7 @@
 {
   "name": "nest-pro",
   "displayName": "Nest-pro",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Gratis: controleer je code offline op persoonsgegevens (/nest-pro:controleer). Met een Nest-sleutel ook review en scan via de Nest-server: je code wordt eerst op je eigen computer geanonimiseerd en de server bewaart niets.",
   "author": {
     "name": "Koekoek"

@@ -1,4 +1,4 @@
-# bouwsteen: anonimiseren/kern-python 0.2.0  (bron: github.com/koekoekai/anonimiseren)
+# bouwsteen: anonimiseren/kern-python 0.3.0  (bron: github.com/koekoekai/anonimiseren)
 """Persoonsgegevens in tekst en CSV vinden en vervangen. Alleen de standaardbibliotheek, werkt offline.
 
 Gebruik:
@@ -14,7 +14,7 @@ Modi:
               postcode heeft zo weinig mogelijke waarden dat een hash zonder sleutel in minuten terug te rekenen is.
               Let op (AVG): pseudonieme data blijft persoonsgegevens zolang iemand de sleutel heeft.
 
-Wat we herkennen: EMAIL, IBAN (mod-97), BSN (elfproef), TELEFOON (NL en buitenland), ADRES (straat + nummer), POSTCODE,
+Wat we herkennen: EMAIL, IBAN (mod-97), BSN (elfproef), RIJKSREGISTER (Belgisch, 97-proef), TELEFOON (NL en buitenland), ADRES (straat + nummer), POSTCODE,
 GEBOORTEDATUM (na "geboren", "geb." e.d.), IP (v4 en v6), NAAM (na een aanhef
 zoals "dhr." of "mevrouw", plus namen die je zelf meegeeft via extra_termen). Losse namen zonder aanhef herkennen we
 niet; daarvoor is een taalmodel nodig (volgende stap: Presidio + spaCy nl, zie anonimiseren/README.md).
@@ -47,6 +47,20 @@ def elfproef(cijfers: str) -> bool:
         return False
     som = sum(int(d) * w for d, w in zip(c, (9, 8, 7, 6, 5, 4, 3, 2, -1)))
     return som % 11 == 0
+
+
+def rijksregister_geldig(waarde: str) -> bool:
+    """Belgisch rijksregisternummer of bisnummer: JJMMDD + volgnummer + controlegetal (11 cijfers).
+    Controlegetal = 97 - (eerste 9 cijfers mod 97); voor wie vanaf 2000 geboren is staat er een 2 voor die 9 cijfers.
+    Bisnummers tellen 20 of 40 bij de maand op; maand of dag 0 betekent onbekend. Volgnummer 000 en 999 bestaan niet."""
+    c = re.sub(r"\D", "", waarde)
+    if len(c) != 11:
+        return False
+    maand, dag, volg = int(c[2:4]), int(c[4:6]), int(c[6:9])
+    if maand > 52 or maand % 20 > 12 or dag > 31 or volg in (0, 999):
+        return False
+    basis, controle = int(c[:9]), int(c[9:])
+    return controle in (97 - basis % 97, 97 - (2_000_000_000 + basis) % 97)
 
 
 def iban_geldig(waarde: str) -> bool:
@@ -131,6 +145,23 @@ HERKENNERS: tuple[Herkenner, ...] = (
     Herkenner("IBAN", re.compile(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,3})?\b", _I), iban_geldig),
     # Geen letter of cijfer ervoor of erna: negen cijfers midden in een hash of id (lockfiles!) zijn geen BSN.
     Herkenner("BSN", re.compile(r"(?<![0-9A-Za-z])(?<!\d\.)(?:\d{9}|\d{4}\.\d{2}\.\d{3}|\d{3}[ .]\d{3}[ .]\d{3})(?![0-9A-Za-z])(?!\.\d)"), elfproef),
+    # Rijksregisternummer: in de gedrukte vorm (85.07.30-033.28) los, als 11 cijfers alleen met een label ervoor
+    # (een los getal van 11 cijfers is te vaak iets anders).
+    Herkenner(
+        "RIJKSREGISTER",
+        re.compile(r"(?<![\d./-])(?:\d{2}\.\d{2}\.\d{2}[ ]?-[ ]?\d{3}\.\d{2}|\d{6}-\d{3}[-.]\d{2})(?![\d.]?\d)"),
+        rijksregister_geldig,
+    ),
+    Herkenner(
+        "RIJKSREGISTER",
+        re.compile(
+            r"\b(?:rijksregister(?:nummer|nr\.?)?|nationaal\s+(?:nummer|nr\.?)|insz(?:-?nummer)?|bis-?nummer)"
+            r"[^\d\n]{0,24}?(\d(?:[ .-]?\d){10})(?!\d)",
+            _I,
+        ),
+        rijksregister_geldig,
+        groep=1,
+    ),
     Herkenner(
         "TELEFOON",
         re.compile(
