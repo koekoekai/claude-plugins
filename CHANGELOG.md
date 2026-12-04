@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.0 · 05-12-2026 · Nest Privacy 0.5.3 en Nest Pro 0.4.1: kern 0.3.0
+
+- Kern `anonimiseren.py` 0.3.0 uit de bouwstenen, in beide plugins: herkent nu ook het **Belgisch rijksregisternummer** (en bisnummer), met het controlegetal (97-proef). De gedrukte vorm (`85.07.30-033.28`) altijd; 11 losse cijfers alleen met een label zoals rijksregisternummer of INSZ.
+- Nest Pro had nog kern 0.1.7 en krijgt nu ook kentekens, paspoort/ID-kaart en KvK met het woord ervoor, en geheimen (API-sleutels, wachtwoorden).
+- 63 tests groen.
+
 ## 0.15.0 · 04-12-2026 · Nest Privacy 0.5.2: nieuwe naam met spatie
 
 - Naar buiten heet de plugin nu **Nest Privacy** (besluit Joshua 04-12-2026: Koekoek als platform met Nest Privacy, Nest Gateway, Nest Governance en Nest Private). Aangepast: `displayName` in plugin en marketplace, README's (NL en EN), docs, meldingen van de hooks, skill-beschrijvingen en SECURITY.
