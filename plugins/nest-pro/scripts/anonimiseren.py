@@ -1,4 +1,4 @@
-# bouwsteen: anonimiseren/kern-python 0.3.0  (bron: github.com/koekoekai/anonimiseren)
+# bouwsteen: anonimiseren/kern-python 0.3.1  (bron: github.com/koekoekai/anonimiseren)
 """Persoonsgegevens in tekst en CSV vinden en vervangen. Alleen de standaardbibliotheek, werkt offline.
 
 Gebruik:
@@ -421,6 +421,8 @@ _TESTDOMEIN = re.compile(
 # databases en onbekend binair geven altijd een melding: de AI-reviewer kan ze lezen, de poort niet.
 _MEDIA = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".bmp", ".woff", ".woff2", ".ttf", ".otf", ".eot",
           ".mp3", ".mp4", ".wav", ".ogg", ".webm", ".onnx", ".pt", ".bin", ".safetensors", ".exe", ".dll"}
+# systemd-sjablonen zoals wg-quick@wg-nest.service lijken op een e-mailadres maar zijn het niet (alleen in controleer)
+_SYSTEMD_UNIT = re.compile(r"@[A-Za-z0-9_.\-]+\.(?:service|socket|timer|target|mount|path|slice|scope)$")
 MAX_PII_OK_REGEL = 500  # 'pii: ok' geldt alleen voor gewone regels, niet voor een hele export op één regel
 _REGELEINDE = re.compile(r"\r\n|\r|\n")
 
@@ -460,7 +462,7 @@ def controleer_tekst(tekst: str, pad: str = "-") -> list[Melding]:
             continue
         for begin, eind, soort in _zoek(regel, CONTROLE_SOORTEN, ()):
             waarde = regel[begin:eind]
-            if _normaliseer(soort, waarde) in TESTWAARDEN or (soort == "EMAIL" and _TESTDOMEIN.search(waarde)):
+            if _normaliseer(soort, waarde) in TESTWAARDEN or (soort == "EMAIL" and (_TESTDOMEIN.search(waarde) or _SYSTEMD_UNIT.search(waarde))):
                 continue
             meldingen.append(Melding(pad, nr, soort))
     return meldingen
