@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0 · 10-12-2026 · Nest Privacy 0.5.4 en Nest Pro 0.4.2: kern 0.3.1
+
+- Kern `anonimiseren.py` 0.3.1 uit de bouwstenen, in beide plugins: `controleer` ziet een systemd-sjabloon (zoals `wg-quick@wg-nest.service`) niet meer als e-mailadres.
+
 ## 0.16.0 · 05-12-2026 · Nest Privacy 0.5.3 en Nest Pro 0.4.1: kern 0.3.0
 
 - Kern `anonimiseren.py` 0.3.0 uit de bouwstenen, in beide plugins: herkent nu ook het **Belgisch rijksregisternummer** (en bisnummer), met het controlegetal (97-proef). De gedrukte vorm (`85.07.30-033.28`) altijd; 11 losse cijfers alleen met een label zoals rijksregisternummer of INSZ.
