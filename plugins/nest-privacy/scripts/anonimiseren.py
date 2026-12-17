@@ -1,4 +1,4 @@
-# bouwsteen: anonimiseren/kern-python 0.3.1  (bron: github.com/koekoekai/anonimiseren)
+# bouwsteen: anonimiseren/kern-python 0.3.2  (bron: github.com/koekoekai/anonimiseren)
 """Persoonsgegevens in tekst en CSV vinden en vervangen. Alleen de standaardbibliotheek, werkt offline.
 
 Gebruik:
@@ -186,7 +186,10 @@ HERKENNERS: tuple[Herkenner, ...] = (
     ),
     # Kenteken alleen met streepjes en hoofdletters (AB-123-C, 12-XYZ-3): zonder streepjes is het te vaak een code.
     Herkenner("KENTEKEN", re.compile(r"(?<![\w-])(?:[A-Z]{1,3}|\d{1,3})-(?:[A-Z]{1,3}|\d{1,3})-(?:[A-Z]{1,3}|\d{1,3})(?![\w-])"), kenteken_geldig),
-    Herkenner("POSTCODE", re.compile(r"\b[1-9]\d{3}[ ]?(?![Ss][AaDdSs]\b)[A-Za-z]{2}\b")),
+    # 0.3.2 (Visma Agent 2.18.4): '2026 en', '2026 de', '1500 op' zijn geen postcode. Met spatie en in kleine letters een gewoon
+    # woord van 2 letters: overslaan. '1234 AB', '1234ab' en '1234 ab' blijven een postcode.
+    Herkenner("POSTCODE", re.compile(r"\b[1-9]\d{3}(?:(?! (?:en|de|op|in|te|is|of|al|na|om|ze|we|je|er|at|to|on|an|as|or|by|up|so|no|do|be|he|me|my|it|us|if)\b)[ ])?"
+                                     r"(?![Ss][AaDdSs]\b)[A-Za-z]{2}\b")),
     Herkenner(
         "GEBOORTEDATUM",
         re.compile(
