@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.0 · 18-12-2026 · Nest Privacy 0.5.5 en Nest Pro 0.4.3: kern 0.3.2
+
+- Kern `anonimiseren.py` 0.3.2 uit de bouwstenen, in beide plugins: een jaartal of getal met een gewoon woord van 2 letters ('2026 en', '2026 de', '1500 op') is geen postcode meer. '1234 AB', '1234ab' en '1234 ab' blijven een postcode. Geleerd bij de Visma Agent 2.18.4.
+
 ## 0.17.0 · 10-12-2026 · Nest Privacy 0.5.4 en Nest Pro 0.4.2: kern 0.3.1
 
 - Kern `anonimiseren.py` 0.3.1 uit de bouwstenen, in beide plugins: `controleer` ziet een systemd-sjabloon (zoals `wg-quick@wg-nest.service`) niet meer als e-mailadres.
