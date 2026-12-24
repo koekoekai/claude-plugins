@@ -1,0 +1,14 @@
+{
+  "ingevoerd": "24-12-2026",
+  "streng_vanaf": "23-01-2027",
+  "server": false,
+  "openbaar": true,
+  "kern": [
+    "plugins/nest-privacy/scripts/anonimiseren.py",
+    "plugins/nest-privacy/scripts/gevoelig.py",
+    "plugins/nest-privacy/scripts/namen.py",
+    "plugins/nest-privacy/scripts/geheimen.py",
+    "plugins/nest-pro/scripts/anonimiseren.py"
+  ],
+  "uit": {}
+}

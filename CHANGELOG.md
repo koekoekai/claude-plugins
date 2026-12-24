@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.0 · 24-12-2026 · Aangesloten op de algemene regels van Nest
+
+- Nieuw: `ARCHITECTUUR.md`, `docs/BESLUITEN.md`, `schoonhouden.json` en `nest-algemeen.json`. `SECURITY.md` noemt nu per regel de test die hem bewijst, of GAT.
+- Nieuw: controles in `scripts/nest/` en een workflow die ze bij elke PR draait. Tot 23-01-2027 waarschuwt die alleen.
+- Aan de plugins zelf verandert niets.
+
 ## 0.19.0 · 24-12-2026 · Nest Privacy 0.5.6 en Nest Pro 0.4.4: kern 0.3.6
 
 - Kern `anonimiseren.py` 0.3.6 uit de bouwstenen, in beide plugins (was 0.3.2). Hij herkent meer gewone schrijfwijzen van label en waarde ("geboren op: …", de waarde op de volgende regel, in een tabel of tussen haakjes), ook bij BSN, paspoort, KvK, IBAN, postcode en telefoon.

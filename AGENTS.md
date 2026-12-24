@@ -42,3 +42,15 @@ Claude verdeelt het werk en doet de eindcontrole. Codex bouwt, test en reviewt i
 ## Review
 
 Geef bij een review per bevinding: bestand en regel, wat er mis is, een concreet scenario waarin het fout gaat, en hoe ernstig (hoog, middel, laag). Geen stijlpunten. Wijzig bij een review geen code, tenzij de taak dat vraagt.
+
+## Algemene regels van Nest (verplicht, nest-algemeen)
+
+Deze regels gelden voor elke tool. Controle: `python scripts/nest/algemeen_check.py . --sinds origin/main`. De controle zwak je nooit af.
+
+1. **Documenten.** Er is één `ARCHITECTUUR.md` en één `SECURITY.md`. Verandert een onderdeel of datastroom, dan verandert het document in dezelfde PR.
+2. **Oud en nieuw vergelijken.** Raak je de kern (`kern` in `nest-algemeen.json`), leg dan eerst oud en nieuw naast elkaar op dezelfde invoer. Nooit slechter zonder besluit. Uitkomst in `docs/vergelijkingen/`.
+3. **GitHub op orde.** Eén taak, één tak, één PR. Na de merge gaan tak en werkmap weg.
+4. **Schoonhouden.** Alles wat vanzelf draait of tijdelijk is, heeft in `schoonhouden.json` een doel, eigenaar, lezer en einddatum.
+5. **Opruimen.** Heeft iets geen lezer of waarde meer, dan haal je het weg, samen met alles wat ervan afhangt. Zoek met `scripts/nest/ongebruikt.py` en `scripts/nest/werkmappen.py --proef`. Verwijderen buiten je eigen werk vraagt een ja.
+
+De bestanden in `scripts/nest/` komen uit Nest. Verbeter ze daar, niet hier.
