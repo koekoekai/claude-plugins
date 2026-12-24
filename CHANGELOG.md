@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.19.0 · 24-12-2026 · Nest Privacy 0.5.6 en Nest Pro 0.4.4: kern 0.3.6
+
+- Kern `anonimiseren.py` 0.3.6 uit de bouwstenen, in beide plugins (was 0.3.2). Hij herkent meer gewone schrijfwijzen van label en waarde ("geboren op: …", de waarde op de volgende regel, in een tabel of tussen haakjes), ook bij BSN, paspoort, KvK, IBAN, postcode en telefoon.
+- Een datum met een tijd is geen telefoonnummer meer.
+- De kern loopt niet meer vast op een lange lege ruimte na een label, op veel tussenvoegsels achter elkaar of op heel vaak "KvK".
+- Oud en nieuw naast elkaar op 764 teksten: niets slechter. Zie `docs/vergelijkingen/2026-12-24-kern-anonimiseren-0.3.6.md`.
+
 ## 0.18.0 · 18-12-2026 · Nest Privacy 0.5.5 en Nest Pro 0.4.3: kern 0.3.2
 
 - Kern `anonimiseren.py` 0.3.2 uit de bouwstenen, in beide plugins: een jaartal of getal met een gewoon woord van 2 letters ('2026 en', '2026 de', '1500 op') is geen postcode meer. '1234 AB', '1234ab' en '1234 ab' blijven een postcode. Geleerd bij de Visma Agent 2.18.4.
