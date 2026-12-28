@@ -1,12 +1,12 @@
 """De algemene, verplichte controle van Nest: geldt voor elke tool, ongeacht taal of soort.
 
-  python scripts/nest/algemeen_check.py .                          # documenten, schoonhouden, afspraken
+  python scripts/nest/algemeen_check.py .                          # documenten, schoonhouden, afspraken, leren
   python scripts/nest/algemeen_check.py . --sinds origin/main      # ook: is een wijziging aan de kern vergeleken?
   python scripts/nest/algemeen_check.py . --github eigenaar/repo   # ook: takken, PR's, omschrijving (gh nodig)
 
 Instellingen: nest-algemeen.json in de projectmap. Tot 'streng_vanaf' waarschuwt hij, daarna is elk punt een fout (code 1).
 """
-# bouwsteen: algemeen/controle 1.3.0  (bron: github.com/koekoekai/bouwstenen, algemeen)
+# bouwsteen: algemeen/controle 1.4.2  (bron: github.com/koekoekai/bouwstenen, algemeen)
 from __future__ import annotations
 
 import argparse
@@ -17,12 +17,13 @@ import json
 import re
 import subprocess
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
-NEST = {"docs_check": "documenten/python", "schoon_check": "schoonhouden/python", "repo_check": "github/python"}
-ONDERDELEN = ("documenten", "schoonhouden", "vergelijken", "afspraken", "github")
+NEST = {"docs_check": "documenten/python", "schoon_check": "schoonhouden/python", "repo_check": "github/python", "leren_check": "leren/python"}
+LEREN_VANAF = date(2027, 2, 24)   # zonder leren_check.py in het project: tot dan een melding, daarna een fout
+ONDERDELEN = ("documenten", "schoonhouden", "vergelijken", "afspraken", "leren", "github")
 MAG_WEG = ("werkmappen.py", "ongebruikt.py", "vergelijk.py")   # gereedschap; de controles zelf horen overal te staan
 MAX_INLOOP = 60   # dagen waarschuwen na invoering; daarna telt het
 
@@ -87,6 +88,29 @@ def kopieen(map_: Path) -> list[str]:
     return uit
 
 
+def geschoven(map_: Path, inst: dict) -> str:
+    """De reden als 'ingevoerd' later staat dan de echte invoering, anders leeg. Dan is er geen inlooptijd meer: wie beide datums
+    steeds verzet, zou anders nooit een fout krijgen."""
+    begin = datum(inst.get("ingevoerd"))
+    if not begin:
+        return ""
+    if begin > date.today() + timedelta(days=1):      # een dag speling: de CI rekent in UTC en loopt 's nachts een dag achter
+        return "'ingevoerd' ligt in de toekomst"
+    eerst = git(map_, "log", "--diff-filter=A", "--format=%cd", "--date=format:%d-%m-%Y", "--", "nest-algemeen.json").split()
+    if eerst and datum(eerst[-1]) and (begin - datum(eerst[-1])).days > 1:
+        return f"'ingevoerd' is later gezet dan de echte invoering ({eerst[-1]})"
+    return ""
+
+
+def ondiep(map_: Path, inst: dict, vandaag: date) -> list[str]:
+    """In een ondiepe kloon lijkt elk bestand op de laatste commit ingevoerd. Een verzette datum is dan niet te zien: zeg dat hardop."""
+    vanaf = datum(inst.get("streng_vanaf"))
+    if not vanaf or vandaag >= vanaf or git(map_, "rev-parse", "--is-shallow-repository").strip() != "true":
+        return []
+    return ["aansluiting: niet nagekeken of de inlooptijd is opgeschoven, want dit is een ondiepe kloon zonder geschiedenis. "
+            "Zet 'fetch-depth: 0' bij actions/checkout"]
+
+
 def instellingen(map_: Path) -> tuple[dict, list[str]]:
     try:
         inst = json.loads((map_ / "nest-algemeen.json").read_text(encoding="utf-8"))
@@ -100,9 +124,8 @@ def instellingen(map_: Path) -> tuple[dict, list[str]]:
         fouten.append("nest-algemeen.json: 'ingevoerd' en 'streng_vanaf' zijn verplicht (dd-mm-jjjj)")
     elif (streng - begin).days > MAX_INLOOP:
         fouten.append(f"nest-algemeen.json: 'streng_vanaf' ligt meer dan {MAX_INLOOP} dagen na 'ingevoerd'")
-    eerst = git(map_, "log", "--diff-filter=A", "--format=%cd", "--date=format:%d-%m-%Y", "--", "nest-algemeen.json").split()
-    if begin and eerst and datum(eerst[-1]) and (begin - datum(eerst[-1])).days > 1:
-        fouten.append(f"nest-algemeen.json: 'ingevoerd' is later gezet dan de echte invoering ({eerst[-1]}); zo schuift de inlooptijd op")
+    if reden := geschoven(map_, inst):
+        fouten.append(f"nest-algemeen.json: {reden}; zo schuift de inlooptijd op; elk punt telt nu als fout")
     if not inst.get("kern"):
         fouten.append("nest-algemeen.json: 'kern' is leeg; noem de paden waar een wijziging eerst vergeleken moet worden")
     namen = [n for n in git(map_, "ls-files", "-z").split("\0") if n]
@@ -160,10 +183,11 @@ def afspraken(map_: Path) -> list[str]:
     return uit
 
 
-def controleer(map_: Path, vandaag: date, sinds: str | None = None, github: str | None = None) -> tuple[dict, dict[str, list[str]], list[str]]:
+def controleer(map_: Path, vandaag: date, sinds: str | None = None, github: str | None = None,
+               streng: bool = False) -> tuple[dict, dict[str, list[str]], list[str]]:
     """(instellingen, punten per onderdeel, meldingen die geen fout zijn maar wel gezien moeten worden)."""
     inst, fouten = instellingen(map_)
-    meldingen: list[str] = []
+    meldingen: list[str] = ondiep(map_, inst, vandaag)
     uit = {"aansluiting": fouten + kopieen(map_)}
     vrij = {n for n, reden in inst.get("uit", {}).items() if len(str(reden).strip()) >= 15}
     if "documenten" not in vrij:
@@ -172,6 +196,20 @@ def controleer(map_: Path, vandaag: date, sinds: str | None = None, github: str 
         uit["schoonhouden"] = laad("schoon_check").controleer(map_, vandaag)
     if "afspraken" not in vrij:
         uit["afspraken"] = afspraken(map_)
+    if "leren" not in vrij:      # heeft een eigen inlooptijd: een bestaand project krijgt eerst een waarschuwing
+        try:
+            lc = laad("leren_check")
+            if hasattr(lc, "beoordeel"):     # sinds leer-check 1.1.0: fouten en punten in een inlooptijd apart
+                hard, zacht = lc.beoordeel(map_, vandaag)
+            else:
+                punten, nu = lc.controleer(map_, vandaag)
+                hard, zacht = (punten, []) if nu else ([], punten)
+        except SystemExit as e:   # een project dat alleen dit bestand bijwerkte: zeg het, en laat de rest van de controle draaien
+            hard, zacht = ([str(e)], []) if vandaag >= LEREN_VANAF else ([], [str(e)])
+        if streng:
+            hard, zacht = hard + zacht, []
+        uit["leren"] = hard
+        meldingen += [f"leren (inlooptijd): {t}" for t in zacht]
     if sinds and "vergelijken" not in vrij:
         uit["vergelijken"] = vergelijken(map_, inst, sinds)
     if github and "github" not in vrij:
@@ -179,7 +217,7 @@ def controleer(map_: Path, vandaag: date, sinds: str | None = None, github: str 
         try:
             oordeel = rc.beoordeel(rc.haal_op(github), datetime.now(timezone.utc), bool(inst.get("openbaar")))
             uit["github"] = [t for s, t in oordeel if s == "FOUT"]
-            meldingen = [t for s, t in oordeel if s != "FOUT"]
+            meldingen += [f"github: {t}" for s, t in oordeel if s != "FOUT"]
         except RuntimeError as e:
             uit["github"] = [f"niet te lezen: {e}"]
     return inst, uit, meldingen
@@ -195,25 +233,32 @@ def main(argv: list[str]) -> int:
     if not a.map.is_dir():
         p.error("die map bestaat niet")
     vandaag = date.today()
-    inst, uit, meldingen = controleer(a.map, vandaag, a.sinds, a.github)
+    inst, uit, meldingen = controleer(a.map, vandaag, a.sinds, a.github, a.streng)
     vanaf = datum(inst.get("streng_vanaf"))
     # Zonder geldige datum is er geen inlooptijd: anders zou een kapot bestand de controle uitzetten.
-    streng = a.streng or not vanaf or vandaag >= vanaf or (vanaf - (datum(inst.get("ingevoerd")) or date.min)).days > MAX_INLOOP
-    totaal = 0
+    streng = (a.streng or not vanaf or vandaag >= vanaf or (vanaf - (datum(inst.get("ingevoerd")) or date.min)).days > MAX_INLOOP
+              or bool(geschoven(a.map, inst)))
+    totaal = fout = 0
+    wacht = sum(m.startswith("leren (inlooptijd)") for m in meldingen)
     for onderdeel, fouten in uit.items():
-        print(f"{'GOED ' if not fouten else 'FOUT ' if streng else 'LET OP'} {onderdeel}" + (f": {len(fouten)} punt(en)" if fouten else ""))
+        hard = streng or onderdeel == "leren"       # leren heeft een eigen inlooptijd: wat hier staat, is daar al voorbij
+        fout += bool(fouten) and hard
+        if onderdeel == "leren" and not fouten and wacht:
+            print(f"LET OP leren: {wacht} punt(en) in de inlooptijd, zie MELDING")
+            continue
+        print(f"{'GOED ' if not fouten else 'FOUT ' if hard else 'LET OP'} {onderdeel}" + (f": {len(fouten)} punt(en)" if fouten else ""))
         for f in fouten:
             print("        -", f)
         totaal += len(fouten)
     for m in meldingen:
-        print("MELDING github:", m)
+        print("MELDING", m)
     for naam, reden in inst.get("uit", {}).items():
         print(f"UIT    {naam}: {reden}")
     for naam, reden in weggelaten(a.map).items():
         print(f"ZONDER {naam}: {reden}")
     if totaal and not streng:
         print(f"\n{totaal} punt(en). Vanaf {vanaf:%d-%m-%Y} is dit een fout.")
-    return int(bool(totaal) and streng)
+    return int(bool(fout))
 
 
 if __name__ == "__main__":

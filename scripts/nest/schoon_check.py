@@ -4,7 +4,7 @@
 
 Register: schoonhouden.json in de projectmap. Leest alleen, en alleen bestanden die in git staan.
 """
-# bouwsteen: schoonhouden/schoon-check 1.5.0  (bron: github.com/koekoekai/bouwstenen, schoonhouden)
+# bouwsteen: schoonhouden/schoon-check 1.6.0  (bron: github.com/koekoekai/bouwstenen, schoonhouden)
 from __future__ import annotations
 
 import fnmatch
@@ -42,6 +42,9 @@ PROGRAMMA = frozenset("""apt-get awk aws az backup borg cat certbot chown cp cur
 CRONPLEK = re.compile(r"(?:^|/)cron(?:tab|\.d/|\.daily/|\.weekly/|\.hourly/)|\.cron$")
 EIGEN_PC = re.compile(r"(?i)^(?:127\.|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)|(?:^|\.)(?:example|voorbeeld)\.|\.(?:example|test|invalid|local|localhost)$")
 MAX_LEES = 2_000_000
+# `rev-list --all` telt ook de HEAD van elke andere werkmap mee. Opruimcode denkt dan dat een commit al ergens anders bewaard is.
+WISSEN = re.compile(r"""rmtree|\brm\s+-\w*r|worktree\W+(?:remove|prune)""")
+ALLE_HEADS = re.compile(r"""rev-list\b.*(?<![\w-])--all(?![\w-])""")  # bewust alle werkmappen: dit is het zoekpatroon zelf
 AFVAL = re.compile(r"(?i)(?:^|/)(?:thumbs\.db|\.ds_store|nohup\.out|core\.\d+)$|\.(?:bak|tmp|orig|rej|swp|log|pyc|sqlite3?|db)$|(?:^|/)(?:__pycache__|node_modules|\.venv|venv)/")
 
 
@@ -80,6 +83,18 @@ def inhoud_van(pad: Path) -> tuple[str, bool]:
         return data.decode("utf-16", "replace"), False
     binair = b"\0" in data[:8000]
     return data.decode("latin-1" if binair else "utf-8", "replace"), binair
+
+
+def alle_heads_in(naam: str, tekst: str) -> int | None:
+    """Regelnummer van rev-list over alle refs zonder --single-worktree, in een script dat ook wist. Toetsen tellen niet.
+
+    Bewust alle werkmappen? Zet op die regel het commentaar 'bewust alle werkmappen'.
+    """
+    kaal = naam.rsplit("/", 1)[-1]
+    if not kaal.endswith((".py", ".sh", ".js", ".mjs", ".ts", ".php")) or kaal.startswith("test_") or ".test." in kaal or not WISSEN.search(tekst):
+        return None
+    return next((i for i, r in enumerate(tekst.split("\n"), 1)
+                 if ALLE_HEADS.search(r) and not r.lstrip().startswith(("#", "//")) and "--single-worktree" not in r and "bewust alle werkmappen" not in r), None)
 
 
 def geheim_in(tekst: str) -> int | None:
@@ -226,13 +241,13 @@ def controleer(map_: Path, vandaag: date) -> list[str]:
             fouten.append(f"mag_blijven '{patroon}' heeft geen echte reden")
     max_mb = reg.get("max_mb", 5)
 
-    def kijk(n: str) -> tuple[str, float, int | None, int | None]:
+    def kijk(n: str) -> tuple[str, float, int | None, int | None, int | None]:
         try:
             grootte = (map_ / n).stat().st_size
         except OSError:
-            return n, 0, None, None
+            return n, 0, None, None, None
         tekst, binair = inhoud_van(map_ / n) if grootte <= MAX_LEES else ("", True)
-        return n, grootte / 1e6, geheim_in(tekst), None if binair else botsing_in(tekst)
+        return n, grootte / 1e6, geheim_in(tekst), None if binair else botsing_in(tekst), None if binair else alle_heads_in(n, tekst)
 
     lezen = []
     for n in namen:
@@ -245,9 +260,11 @@ def controleer(map_: Path, vandaag: date) -> list[str]:
         else:
             lezen.append(n)
     with ThreadPoolExecutor(16) as werkers:      # de tijd zit in het openen van bestanden, zeker met een virusscanner
-        for n, mb, geheim, botsing in werkers.map(kijk, lezen):
+        for n, mb, geheim, botsing, heads in werkers.map(kijk, lezen):
             if botsing:
                 fouten.append(f"half opgeloste botsing: {n} regel {botsing}")
+            if heads:
+                fouten.append(f"opruimcode telt de HEAD van elke werkmap mee: {n} regel {heads} (zet --single-worktree bij 'rev-list --all')")
             if geheim:
                 fouten.append(f"lijkt een echt geheim: {n} regel {geheim} (vervang het geheim bij de dienst; een testwaarde zet je met reden bij mag_blijven)")
             if mb > max_mb:

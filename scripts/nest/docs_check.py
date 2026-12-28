@@ -1,5 +1,5 @@
 """Zijn de vaste documenten er, zijn ze ingevuld en vers, en bestaat wat ze noemen nog? Leest alleen."""
-# bouwsteen: documenten/docs-check 1.3.0  (bron: github.com/koekoekai/bouwstenen, documenten)
+# bouwsteen: documenten/docs-check 1.4.0  (bron: github.com/koekoekai/bouwstenen, documenten)
 from __future__ import annotations
 
 import argparse
@@ -19,6 +19,7 @@ VERPLICHT = ("README.md", "ARCHITECTUUR.md", "SECURITY.md", "CHANGELOG.md", "doc
 GEDATEERD = ("ARCHITECTUUR.md", "SECURITY.md", "docs/BEHEER.md")
 TESTNAAM = re.compile(r"(?:test_[\w-]+\.py|[\w.-]+(?:\.test|\.spec|_test)\.\w+)")
 PAD = re.compile(r"[\w.@*-]+(?:/[\w.@*-]+)*/?")
+BEWIJS = re.compile(r"`[^`]+`|\]\(|\bGAT\b|\bn\.v\.t\.")
 TWEEDE = re.compile(r"(?i)^(?:architectuur|architecture)[\w .-]*\.md$")
 
 
@@ -67,13 +68,26 @@ def bestanden(map_: Path) -> list[str]:
     return [p.relative_to(map_).as_posix() for p in map_.rglob("*") if p.is_file() and ".git" not in p.parts]
 
 
+def ooit_boven(map_: Path, mappen: set[str]) -> set[str]:
+    """Uit welke van deze mappen bovenaan is ooit iets weggehaald? Zonder deze lijst zweeg de controle juist als een hele map verdween.
+    In een ondiepe kloon (fetch-depth: 1) is de geschiedenis er niet; dan blijft alleen over wat er nu staat."""
+    if not mappen:
+        return set()
+    r = subprocess.run(["git", "-C", str(map_), "log", "--diff-filter=D", "--no-renames", "--name-only", "--relative", "--format=", "-z",
+                        "--", *(f":(literal){m}/" for m in sorted(mappen))], capture_output=True)
+    return {n.strip("\n").split("/")[0] for n in r.stdout.decode("utf-8", "replace").split("\0") if "/" in n} if r.returncode == 0 else set()
+
+
 def verdwenen(tekst: str, namen: list[str], map_: Path) -> list[str]:
     """Paden en tests tussen `...` die er niet meer zijn. Paden buiten deze repo (/etc/x, ~/x, andere-repo:pad) slaat hij over."""
     boven = {n.split("/")[0] for n in namen if "/" in n}
     uit = []
     kaal = re.sub(r"```.*?```", "", tekst, flags=re.S)
     kaal = re.sub(r"(?i)\bbouwste(?:en|nen) `[^`\n]+`", "", kaal)   # 'de bouwsteen `x/y`' is een naam uit de catalogus, geen pad
-    for stuk in dict.fromkeys(re.findall(r"`([^`\n]+)`", kaal)):
+    stukken = list(dict.fromkeys(re.findall(r"`([^`\n]+)`", kaal)))
+    genoemd = {d.split("/")[0] for d in (s.removeprefix("./").split("#")[0] for s in stukken) if "/" in d and PAD.fullmatch(d)}
+    boven |= ooit_boven(map_, {g for g in genoemd - boven if "*" not in g and g.strip(".")})
+    for stuk in stukken:
         doel = stuk.removeprefix("./").split("#")[0]
         if not PAD.fullmatch(doel) or not ("/" in doel and doel.split("/")[0] in boven or TESTNAAM.fullmatch(doel)):
             continue
@@ -88,11 +102,17 @@ def verdwenen(tekst: str, namen: list[str], map_: Path) -> list[str]:
 def regels_zonder_bewijs(tekst: str) -> list[str]:
     """Regels onder '## Regels' die geen test of check noemen en ook geen GAT heten.
 
+    Staan de regels in een lijst in plaats van een tabel, dan telt elk punt van de lijst.
     Is er een kolom voor het bewijs (Test, Check, Bewijs, Afgedwongen door), dan telt alleen die. Anders telt elke kolom na de regel.
     """
     m = re.search(r"^##+ Regels\s*$(.*?)(?=^## |\Z)", tekst, re.M | re.S)
     uit, rijen = [], [[c.strip() for c in re.split(r"(?<!\\)\|", r)] for r in re.findall(r"^\|(.+)\|\s*$", m[1], re.M)] if m else []
     naam, bewijs = 0, []
+    if m and not rijen:      # zonder tabel las hij niets, en was elke lijst met regels goed
+        punten = [" ".join(p.split()) for p in re.findall(r"^(?:[-*+]|\d+[.)])[ \t]+(.+(?:\n[ \t]+\S.*)*)", m[1], re.M)]
+        if not punten:
+            return ["er staat geen tabel of lijst onder 'Regels'"]
+        return [p[:80] for p in punten if "[INVULLEN" not in p and not BEWIJS.search(p)]
     for nr, cellen in enumerate(rijen):
         if set("".join(cellen)) <= set("-: "):
             continue
@@ -103,7 +123,7 @@ def regels_zonder_bewijs(tekst: str) -> list[str]:
         if len(cellen) <= naam + 1 or any("[INVULLEN" in c for c in cellen):
             continue
         tellen = " ".join(cellen[i] for i in (bewijs or range(naam + 1, len(cellen))) if i < len(cellen))
-        if not re.search(r"`[^`]+`|\]\(|\bGAT\b|\bn\.v\.t\.", tellen):
+        if not BEWIJS.search(tellen):
             uit.append(cellen[naam][:80])
     return uit
 
