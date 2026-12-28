@@ -1,4 +1,4 @@
-# bouwsteen: anonimiseren/kern-python 0.3.2  (bron: github.com/koekoekai/anonimiseren)
+# bouwsteen: anonimiseren/kern-python 0.3.6  (bron: github.com/koekoekai/anonimiseren)
 """Persoonsgegevens in tekst en CSV vinden en vervangen. Alleen de standaardbibliotheek, werkt offline.
 
 Gebruik:
@@ -114,6 +114,9 @@ _HOOFD = "A-ZÀ-ÖØ-Þ"
 _KLEIN = "a-zß-öø-ÿ"
 _NAAMDEEL = rf"[{_HOOFD}][{_KLEIN}'’-]+"
 _TUSSENVOEGSEL = r"(?:[Vv]an|[Dd]e|[Dd]er|[Dd]en|[Hh]et|[Tt]en|[Tt]er|[Tt]e|[Ii]n\s't|[Oo]p\s(?:de|het))"
+# In een straatnaam zonder de vormen met een hoofdletter die ook een gewoon woord met een hoofdletter zijn ("De", "Van"). Die kon de regel op twee
+# manieren lezen, en dan verdubbelde elk extra "De" de tijd (0.3.3). Wat hij vindt, blijft gelijk.
+_TUSSEN_KLEIN = r"(?:van|de|der|den|het|ten|ter|te|[Ii]n\s't|op\s(?:de|het))"
 _STRAAT = r"(?:straat|laan|weg|plein|gracht|kade|singel|dijk|steeg|dreef|pad|markt|hof|park|plantsoen|erf|veld|baan|wal|haven|ring|allee)"
 _MAAND = r"(?:jan(?:uari)?|feb(?:ruari)?|maart|mrt|apr(?:il)?|mei|jun[ie]?|jul[iy]?|aug(?:ustus)?|sep(?:t(?:ember)?)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
 _I = re.IGNORECASE
@@ -165,7 +168,8 @@ HERKENNERS: tuple[Herkenner, ...] = (
     Herkenner(
         "TELEFOON",
         re.compile(
-            r"(?<![\w+])(?:"  # geen letter ervoor: anders vindt hij nummers midden in een code of IBAN
+            r"(?<![\w+])(?!0[1-9]-(?:0[1-9]|1[0-2])-(?:19|20)\d{2}\s\d{2}(?:[:.]\d{2}(?!\d)|\s?uur\b))"  # '06-12-2026 12:30' is een datum met een tijd (0.3.4)
+            r"(?:"  # geen letter ervoor: anders vindt hij nummers midden in een code of IBAN
             r"(?:\+31|0031|0)[\s-]?(?:\(0\))?[\s-]?\d(?:[\s-]?\d){8}"  # NL
             r"|\(0\d{2,3}\)[\s-]?\d(?:[\s-]?\d){5,6}"  # (020) 123 4567
             r"|\+(?!31)\d{1,3}(?:[\s-]?\d){7,12}"  # buitenland
@@ -178,7 +182,7 @@ HERKENNERS: tuple[Herkenner, ...] = (
         re.compile(
             # Kerkstraat, Van der Valklaan. Alleen woorden met een hoofdletter of een tussenvoegsel ervoor, anders pakt
             # hij gewone woorden mee ("Het nieuwe adres is Kerkstraat 1").
-            rf"(?:\b[{_HOOFD}][{_KLEIN}]+(?:[\s-](?:[{_HOOFD}][{_KLEIN}]+|{_TUSSENVOEGSEL}(?=[\s-][{_HOOFD}])))*{_STRAAT}"
+            rf"(?:\b[{_HOOFD}][{_KLEIN}]+(?:[\s-](?:[{_HOOFD}][{_KLEIN}]+|{_TUSSEN_KLEIN}(?=[\s-][{_HOOFD}])))*{_STRAAT}"
             rf"|\b(?:Laan|Plein|Kade|Weg|Dijk|Hof|Singel|Gracht|Burgwal)\s+(?:{_TUSSENVOEGSEL}\s)*{_NAAMDEEL}(?:\s{_NAAMDEEL})*)"
             # toevoeging: 12a, 12-bis, 12 A of 12-3; niet "12 in" of "12 of"
             rf"\s+\d{{1,5}}(?:-?[A-Za-z]{{1,3}}\b|\s-?\s?[A-Z]\b|\s?-\s?\d{{1,4}})?\b"
@@ -190,10 +194,11 @@ HERKENNERS: tuple[Herkenner, ...] = (
     # woord van 2 letters: overslaan. '1234 AB', '1234ab' en '1234 ab' blijven een postcode.
     Herkenner("POSTCODE", re.compile(r"\b[1-9]\d{3}(?:(?! (?:en|de|op|in|te|is|of|al|na|om|ze|we|je|er|at|to|on|an|as|or|by|up|so|no|do|be|he|me|my|it|us|if)\b)[ ])?"
                                      r"(?![Ss][AaDdSs]\b)[A-Za-z]{2}\b")),
+    # Witruimte rond de dubbele punt staat er bewust als \s*(?::\s*)? en niet als \s*:?\s*: dat laatste loopt vast op een lange lege ruimte (0.3.3).
     Herkenner(
         "GEBOORTEDATUM",
         re.compile(
-            rf"\b(?:geboortedatum|geb\.?\s?datum|geboren|geb\.|dob|date of birth)\s*(?:op\s+)?:?\s*"
+            rf"\b(?:geboortedatum|geb\.?\s?datum|geboren|geb\.|dob|date of birth)\s*(?:op\s+)?(?::\s*)?"
             rf"(\d{{1,2}}[-/. ]\d{{1,2}}[-/. ]\d{{2,4}}|\d{{4}}-\d{{2}}-\d{{2}}|\d{{1,2}}\s+{_MAAND}\.?\s+\d{{4}})",
             _I,
         ),
@@ -205,13 +210,13 @@ HERKENNERS: tuple[Herkenner, ...] = (
         "DOCUMENTNUMMER",
         re.compile(
             r"\b(?:paspoort(?:\s?(?:nummer|nr\.?))?|id-?kaart(?:\s?(?:nummer|nr\.?))?|identiteitskaart|documentnummer|passport(?:\s?(?:no|number))?\.?)"
-            r"\s*:?\s*([A-NP-Z]{2}[A-NP-Z0-9]{6}\d)\b",
+            r"\s*(?::\s*)?([A-NP-Z]{2}[A-NP-Z0-9]{6}\d)\b",
             _I,
         ),
         groep=1,
     ),
     # KvK-nummer: bij een eenmanszaak een persoonsgegeven. Alleen met "KvK" ervoor: 8 cijfers zijn anders te vaak iets anders.
-    Herkenner("KVK", re.compile(r"\b(?:KvK|K\.v\.K\.?|Kamer van Koophandel)(?:-?nummer|-?nr\.?)?\s*:?\s*(\d{8})(?!\d)", _I), groep=1),
+    Herkenner("KVK", re.compile(r"\b(?:KvK|K\.v\.K\.?|Kamer van Koophandel)(?:-?nummer|-?nr\.?)?\s*(?::\s*)?(\d{8})(?!\d)", _I), groep=1),
     Herkenner(
         "IP",
         re.compile(
@@ -247,6 +252,148 @@ OPTIONELE_HERKENNERS: tuple[Herkenner, ...] = (
 )
 OPTIONEEL = tuple(dict.fromkeys(h.soort for h in OPTIONELE_HERKENNERS))
 ALLE_SOORTEN = SOORTEN + OPTIONEEL
+
+
+# ---------------------------------------------------------------- aanvullingen (0.3.4)
+# Gewone schrijfwijzen die de herkenners hierboven missen: "geboren op: ...", "geb. d.d. ...", een label met de waarde op de volgende regel, een
+# IBAN met streepjes. Deze regels lopen ná de andere en vullen alleen aan. Wat de herkenners vonden, blijft dus altijd weg.
+# Alle herhalingen hebben een bovengrens: zo loopt geen enkele regel vast op een lange tekst.
+
+_LEEG = r"(?:[\s\"'“”‘’*_|;,:=()\[\]/>#~–—-]|</?[A-Za-z][^<>\n]{0,40}>)"
+_NR = r"(?:nummers?|numbers?|nr\.?|no\.?)"
+# Alleen deze woorden mogen tussen een label en de waarde staan. Een ander woord ("ontbreekt", "dossier") betekent: de waarde hoort er niet bij.
+_VUL = (r"(?:is|was|luidt|van|voor|de|het|een|of|mijn|onze|zijn|haar|op|on|onder|met|with|heeft|has|d\.\s?d\.?|dd\.?|moet|moest|verkeerd|fout|onjuist|kind|zoon|dochter|man|vrouw|partner|moeder|vader|"
+        r"cli[eë]nt|pati[eë]nt|aanvrager|klant|werknemer|medewerker|verzekerde|leerling|bedrijf|en|and|geboorteplaats|plaats|date of birth|birth date|dob|"
+        r"geboortedatum|bsn|kvk|paspoort|passport|id-?kaart|inschrijf(?:nummer|nr\.?)|inschrijving|dd[-/ ]mm[-/ ](?:jj|yy){1,2}|d-m-j|" + _NR + r")(?![^\W\d_])")
+_GAT = rf"(?:{_LEEG}|{_VUL}){{0,16}}"
+_PLAATS = r"(?-i:'?[A-ZÀ-ÖØ-Þ][\w'’-]{1,30}(?:\s[A-ZÀ-ÖØ-Þ][\w'’-]{1,30}){0,2}|'s-[A-Z][\w-]{1,30})"
+_MND = (r"(?:jan(?:uari|uary)?|feb(?:ruari|ruary)?|maart|mrt|mar(?:ch)?|apr(?:il)?|mei|may|jun[ie]?|jul[iy]?|aug(?:ust(?:us)?)?|sep(?:t(?:ember)?)?|"
+        r"o[kc]t(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?")
+_DAG = r"(?:(?:maan|dins|woens|donder|vrij|zater|zon|mon|tues|wednes|thurs|fri|satur|sun)da[gy],?\s{1,2})?(?:(?:de|the)\s{1,2})?"
+_JAAR = r"(?:19|20)\d{2}"
+_DATUM = (rf"(?<!\d)(?:\d{{1,2}}[ ]?[-/.][ ]?\d{{1,2}}[ ]?[-/.][ ]?(?:{_JAAR}|\d{{2}})|\d{{1,2}}[ ]\d{{1,2}}[ ]{_JAAR}|{_JAAR}[-/.]\d{{1,2}}[-/.]\d{{1,2}}|{_JAAR}[01]\d[0-3]\d|"
+          rf"\d{{1,2}}(?:ste|de|e|st|nd|rd|th)?[ ](?:of[ ])?{_MND},?[ ](?:{_JAAR}|'?\d{{2}})|{_MND}[ ]\d{{1,2}}(?:st|nd|rd|th)?,?[ ]{_JAAR})(?!\d)")
+_DOC = r"[A-NP-Z]{2}[A-NP-Z0-9]{6}\d(?![A-Za-z0-9])"
+_KVKNR = r"(?<!\d)(?:\d{8}|\d{2}[ .]\d{3}[ .]\d{3}|\d{4}[ ]\d{4}|\d{2}[ ]\d{2}[ ]\d{2}[ ]\d{2})(?!\d)(?![.,]\d)"
+_BSNNR = r"(?<!\d)\d(?:[ .\-/]?\d){8}(?!\d)"
+_PC = r"(?<!\d)[1-9]\d{3}[\s.\-]{0,3}(?-i:[A-Z]{2})(?![A-Za-z0-9])"
+_TS = r"(?:[ \t]{0,2}[-–—/._]{1,2}[ \t]{0,2}|[ \t]{0,2})"          # tussen twee cijfers van een telefoonnummer
+_TELNR = (rf"(?:(?:(?:\+|\b00)31{_TS}(?:\(0\){_TS})?[1-9]|(?<![\w+])\(?0[1-9])(?:(?:{_TS}|\){_TS})\d){{8}}"
+          rf"|(?:\+|\b00)(?!31)[1-9]\d{{0,2}}{_TS}(?:\(0\){_TS})?\d(?:{_TS}\d){{6,11}})(?!\d)")
+_GEEN_DATUM = r"(?!0\d[ ]?[-/.][ ]?\d{1,2}[ ]?[-/.][ ]?(?:19|20)\d{2}(?!\d))"
+_GEEN_PLAATS = r"(?!order|factuur|klant|dossier|polis|zaak|artikel|bestel|ticket|ref|protocol|pakket|tel\b|zie\b)"
+
+
+def _tel_kan(waarde: str) -> bool:
+    return 9 <= len(re.sub(r"\D", "", waarde.replace("(0)", ""))) <= 15
+
+
+def _iban_los(waarde: str) -> bool:
+    return iban_geldig(re.sub(r"[\s.\-]", "", waarde))
+
+
+# Eerst kijken of er wel een cijfer volgt (0.3.6). Anders probeert de KvK-regel bij elk label alle verdelingen over plaats en opvulling, ook als er
+# nergens een cijfer staat. 1.600 is ruimer dan alles wat er tussen mag staan (twee keer 16 stukjes van hooguit 44 tekens, plus een plaats).
+# Volgt er nog twee keer "KvK", dan vindt het volgende label hetzelfde nummer; dit label hoeft dan niet te zoeken.
+_KVK_VOLGT = r"(?!\skvk\skvk\b)(?=\D{0,1600}\d)"
+
+
+AANVULLINGEN: tuple[Herkenner, ...] = (
+    Herkenner("IBAN", re.compile(r"\b(?:NL\d{2}[\s.\-]{0,3}[A-Z]{4}(?:[\s.\-]{0,3}\d){10}|BE\d{2}(?:[\s.\-]{0,3}\d){12}|DE\d{2}(?:[\s.\-]{0,3}\d){18}"
+                                 r"|[A-Z]{2}\d{2}(?:[.\-][A-Z0-9]{4}){2,7}(?:[.\-][A-Z0-9]{1,3})?)(?![A-Za-z0-9])", _I), _iban_los),
+    Herkenner("BSN", re.compile(rf"\b(?:bsn|burger[\s-]?service[\s-]?{_NR}|sofi[\s-]?{_NR}|citizen\s?service\s?{_NR}){_GAT}({_BSNNR})", _I), elfproef, groep=1),
+    Herkenner("GEBOORTEDATUM", re.compile(
+        rf"\b(?:geboorte[\s_-]?(?:datum|dag)|geb\.?[\s_-]?(?:datum|dat\.?|dd\.?)|date[\s-]of[\s-]birth|birth[\s_-]?(?:date|day)|d\.o\.b\.?|dob|date de naissance|geburtsdatum)"
+        rf"{_GAT}{_DAG}({_DATUM})", _I), groep=1),
+    Herkenner("GEBOORTEDATUM", re.compile(rf"\bgeboorteplaats\s?(?:en|/|&)\s?-?(?:geboorte)?datum{_LEEG}{{0,6}}{_PLAATS}{_LEEG}{{1,4}}({_DATUM})", _I), groep=1),
+    Herkenner("GEBOORTEDATUM", re.compile(
+        rf"\b(?:geboren|geb\.?|born|née?)(?![^\W\d_])(?:\s(?:is|ben|was|werd)\s(?:ik|hij|zij|ze)\b)?{_LEEG}{{0,6}}(?:(?:te|in|at)\s{{1,2}}{_PLAATS}{_LEEG}{{0,4}})?"
+        rf"(?:(?:op|on|am|le|d\.\s?d\.?|dd\.?)(?![^\W\d_]){_LEEG}{{0,6}})?{_DAG}({_DATUM})", _I), groep=1),
+    Herkenner("GEBOORTEDATUM", re.compile(rf"\b(?:op|d\.d\.)\s{{1,2}}{_DAG}({_DATUM})\s{{1,2}}(?:te\s{_PLAATS}\s)?geboren\b", _I), groep=1),
+    Herkenner("DOCUMENTNUMMER", re.compile(
+        rf"\b(?:(?:paspoort|passport|reisdocument|identi(?:teits|ty)[\s-]?(?:kaart|bewijs|card)|id[\s-]?(?:kaart|bewijs|card)|legitimatiebewijs)(?:[\s-]?{_NR})?"
+        rf"|(?:pas|document|id|legitimatie)[\s-]?{_NR})(?![^\W\d_]){_GAT}({_DOC})", _I), groep=1),
+    Herkenner("KVK", re.compile(
+        rf"\b(?:kvk|k\.\s?v\.\s?k\.?|kamer van koophandel|handelsregister|chamber of commerce|coc){_KVK_VOLGT}(?:[\s-]?{_NR})?(?![^\W\d_]){_GAT}"
+        rf"(?:(?:(?:te|in)\s{{1,2}})?{_GEEN_PLAATS}{_PLAATS}{_GAT})?({_KVKNR})", _I), groep=1),
+    Herkenner("POSTCODE", re.compile(rf"\b(?:post\s?code|zip\s?code)(?:{_LEEG}|is\b){{1,8}}({_PC})", _I), groep=1),
+    Herkenner("TELEFOON", re.compile(
+        rf"\b(?:tel(?:efoon|efoonnummer)?|mob(?:iel|ile)?|gsm|phone|fax|bel)\b\.?{_GAT}{_GEEN_DATUM}({_TELNR})", _I), _tel_kan, groep=1),
+    Herkenner("TELEFOON", re.compile(rf"(?<![\w+.,/-]){_GEEN_DATUM}(?:06|(?:\+|00)31{_TS}(?:\(0\){_TS})?6)(?:{_TS}\d){{8}}(?!\d)"), _tel_kan),
+)
+
+# Een tabel met kopjes: onder het kopje "Geboortedatum" is elke datum een geboortedatum. (soort, kopje, waarde, controle)
+_KOPPEN = tuple((s, re.compile(k, _I), re.compile(w, _I), c) for s, k, w, c in (
+    ("BSN", r"bsn(?:[- ]?nummer|[- ]?nr\.?)?|burgerservicenummer|sofi-?nummer", r"\d(?:[ .\-/]?\d){7,8}", elfproef),
+    ("GEBOORTEDATUM", r"geboorte[ _-]?(?:datum|dag)|geb\.?[ _-]?(?:datum|dat\.?)|geboren(?: op)?|date of birth|birth[ _-]?date|dob", _DATUM, None),
+    ("DOCUMENTNUMMER", rf"(?:paspoort|passport|id-?kaart|identiteitskaart|identiteitsbewijs|document|legitimatie)[ _-]?{_NR}|paspoort|identiteitsbewijs", _DOC, None),
+    ("KVK", rf"(?:kvk|k\.v\.k\.|kamer van koophandel|handelsregister|coc)(?:[ _-]?{_NR})?", _KVKNR, None),
+    ("POSTCODE", r"post ?code|zip ?code", _PC, None),
+    ("TELEFOON", rf"tel(?:\.|efoon)?(?:[ _-]?{_NR})?|mob(?:iel|ile)?(?:[ _-]?{_NR})?|gsm|phone(?: number)?", rf"{_GEEN_DATUM}(?:{_TELNR}|6\d{{8}})", _tel_kan),
+))
+_RAND = " \t\r*_\"'`"
+
+
+def _uit_tabel(tekst: str, gekozen: set[str]) -> list[tuple[int, int, str]]:
+    uit: list[tuple[int, int, str]] = []
+    kolommen: dict[int, tuple] = {}
+    vorm: tuple[str, int] = ("", 0)
+    pos = 0
+    for regel in tekst.split("\n"):
+        teken = vorm[0] if vorm[0] and vorm[0] in regel else next((x for x in "|\t;," if x in regel), "")
+        cellen = regel.split(teken) if teken else []
+        if not cellen or (teken, len(cellen)) != vorm or len(cellen) > 200:
+            kolommen, vorm = {}, (teken, len(cellen))
+        p = pos
+        for i, c in enumerate(cellen if len(cellen) <= 200 else ()):
+            kern = c.strip(_RAND)
+            if kern and len(kern) <= 40:
+                a = p + c.index(kern)
+                k = kolommen.get(i)
+                if k and k[1].fullmatch(kern) and (k[2] is None or k[2](kern)):
+                    uit.append((a, a + len(kern), k[0]))
+                elif not any(t.isdigit() for t in kern) and (nieuw := next(((s, w, f) for s, kop, w, f in _KOPPEN if s in gekozen and kop.fullmatch(kern)), None)):
+                    kolommen[i] = nieuw
+            p += len(c) + 1
+        pos += len(regel) + 1
+    return uit
+
+
+def _vul_aan(tekst: str, gekozen: set[str], al: list[tuple[int, int, str]]) -> list[tuple[int, int, str]]:
+    """Alles wat er al was, plus wat de aanvullingen erbij vinden. Een nieuwe vondst mag alleen over een oude heen als hij die helemaal bevat."""
+    nieuw: list[tuple[int, int, str]] = []
+    for h in AANVULLINGEN:
+        if h.soort not in gekozen:
+            continue
+        for m in h.patroon.finditer(tekst):
+            b, e = m.span(h.groep)
+            if h.controle and not h.controle(m.group(h.groep)):
+                continue
+            # Een kopje van een tabel met de waarde op de volgende regel: dan beslist de kolom (_uit_tabel), niet de volgorde.
+            if h.groep and "\n" in tekst[m.start():b]:
+                eind = tekst.find("\n", m.start())
+                if any(t in tekst[tekst.rfind("\n", 0, m.start()) + 1:eind].strip("| \t\r") for t in "|\t;"):
+                    continue
+            nieuw.append((b, e, h.soort))
+    nieuw += _uit_tabel(tekst, gekozen)
+    if not nieuw:
+        return al
+    nieuw.sort(key=lambda t: (t[0], -(t[1] - t[0])))
+    uit: list[tuple[int, int, str]] = []
+    i = 0
+    for b, e, s in nieuw:
+        while i < len(al) and al[i][1] <= b:
+            uit.append(al[i])
+            i += 1
+        if uit and uit[-1][1] > b:
+            continue
+        j = i
+        while j < len(al) and al[j][0] < e:
+            j += 1
+        if all(b <= x and y <= e for x, y, _ in al[i:j]) and al[i:j] != [(b, e, al[i][2] if i < j else "")]:
+            uit.append((b, e, s))
+            i = j
+    return uit + al[i:]
 
 
 # ---------------------------------------------------------------- kern
@@ -299,7 +446,7 @@ def _zoek(tekst: str, soorten: Iterable[str], extra_termen: Iterable[str]) -> li
         if t[0] >= einde:
             gekozen_treffers.append(t)
             einde = t[1]
-    return gekozen_treffers
+    return _vul_aan(tekst, gekozen, gekozen_treffers)
 
 
 def anonimiseer(

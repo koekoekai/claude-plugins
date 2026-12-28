@@ -1,0 +1,13 @@
+{
+  "bouwstenen": "0.308.0",
+  "sha256": {
+    "algemeen_check.py": "f80426f2f9a288b8f35137cbc892f919d2049352ade013dedbacf99de10014ca",
+    "docs_check.py": "53246b67e7a8b4e467589f2c5b388d76745eb2efb03a9e6cfb15b3c3579e4d25",
+    "schoon_check.py": "86b75dc8b00ab5ea322c2f558904a7fb4daa66a5e60afa247a73a49b4f83e284",
+    "werkmappen.py": "82eadf84e78d1e759de36849facda486ed34b7fa3f9e58ca4c77f25ab6497d79",
+    "ongebruikt.py": "f22a41475ad34ab7521ae03b76d853d6b8214bf39d08da6422ae1255a5371d9a",
+    "repo_check.py": "33ad8d5b193b7520caeb7b56cd40c943f67ee8687d2416cf5da3c361f1e65c1d",
+    "vergelijk.py": "85e7b2c09d83f9e039b841cab623486237bc7ea60f340dcc75c329b87be27911",
+    "leren_check.py": "bf25488a70f46ba2c5f77e1e1f72b6a906dbd4a19040b93d3c80bf91bd563032"
+  }
+}

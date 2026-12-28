@@ -1,0 +1,23 @@
+# bouwsteen: algemeen/workflow 1.0.0  (bron: github.com/koekoekai/bouwstenen, algemeen)
+name: Nest algemeen
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  algemeen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Documenten, schoonhouden, vergelijking en afspraken
+        env:
+          BASIS: ${{ github.base_ref }}
+        run: |
+          if [ -n "$BASIS" ]; then python3 scripts/nest/algemeen_check.py . --sinds "origin/$BASIS"
+          else python3 scripts/nest/algemeen_check.py .; fi

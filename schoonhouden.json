@@ -1,0 +1,13 @@
+{
+  "max_mb": 5,
+  "regels": [
+    {
+      "wat": ".github/workflows/modelmeting.yml",
+      "doel": "elke week en bij elke wijziging meten of Nest Privacy met het echte taalmodel de lat haalt (97% weg, hooguit 1% te veel)",
+      "eigenaar": "Koekoek",
+      "lezer": "wie een nieuwe versie van Nest Privacy uitbrengt",
+      "einddatum": "30-06-2027"
+    }
+  ],
+  "mag_blijven": {}
+}
